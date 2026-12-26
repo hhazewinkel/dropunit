@@ -5,40 +5,38 @@ import net.lisanza.dropunit.integrationtest.BaseRequest;
 import org.apache.http.HttpResponse;
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.util.EntityUtils;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
 import java.io.File;
 import java.net.SocketTimeoutException;
 
 import static net.lisanza.dropunit.server.utils.FileUtils.readFromFile;
 import static org.hamcrest.CoreMatchers.containsString;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertThat;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.springframework.util.MimeTypeUtils.APPLICATION_XML;
 
 public class PatchTestIT extends BaseRequest {
 
     @Test
     public void shouldTestWithPath() throws Exception {
-
+        final String url = "/dynamic/with/path/to/patch";
         // setup dropunit endpoint
         ClientDropUnit dropUnit = new ClientDropUnit(DROP_UNIT_HOST).cleanup()
-                .withPatch("/dynamic/with/path/to/patch")
-                .withRequestPattern(MediaType.APPLICATION_XML, "<bag>droppy</bag>")
-                .withResponseOkFromFile(MediaType.APPLICATION_XML, RESPONSE_FILE)
+                .withPatch(url)
+                .withRequestPattern(APPLICATION_XML.toString(), "<bag>droppy</bag>")
+                .withResponseOkFromFile(APPLICATION_XML.toString(), RESPONSE_FILE)
                 .drop();
 
         // invoke message on engine-under-test to use dropunit endpoint
-        HttpResponse response = httpClient.invokeHttpPatch(dropUnit.getUrl(),
-                MediaType.APPLICATION_XML, new File(REQUEST_FILE));
+        HttpResponse response = httpClient.invokeHttpPatch(url,
+                APPLICATION_XML.toString(), new File(REQUEST_FILE));
 
         // assert message from engine-under-test
-        assertEquals(200, response.getStatusLine().getStatusCode());
+        assertEquals(200, response.getStatusLine().getStatusCode(), url);
         String body = EntityUtils.toString(response.getEntity(), "UTF-8");
         assertNotNull(body);
         assertThat(body, containsString(readFromFile(RESPONSE_FILE)));
@@ -50,19 +48,20 @@ public class PatchTestIT extends BaseRequest {
 
     @Test
     public void shouldTestWithPathAndNoContent() throws Exception {
+        final String url = "/dynamic/with/path/to/patch";
         // setup dropunit endpoint
         ClientDropUnit dropUnit = new ClientDropUnit(DROP_UNIT_HOST).cleanup()
                 .withPatch("/dynamic/with/path/to/patch")
-                .withRequestPattern(MediaType.APPLICATION_XML, "<bag>droppy</bag>")
+                .withRequestPattern(APPLICATION_XML.toString(), "<bag>droppy</bag>")
                 .withResponseNoContent()
                 .drop();
 
         // invoke message on engine-under-test to use dropunit endpoint
-        HttpResponse response = httpClient.invokeHttpPatch(dropUnit.getUrl(),
-                MediaType.APPLICATION_XML, new File(REQUEST_FILE));
+        HttpResponse response = httpClient.invokeHttpPatch(url,
+                APPLICATION_XML.toString(), new File(REQUEST_FILE));
 
         // assert message from engine-under-test
-        assertEquals(204, response.getStatusLine().getStatusCode());
+        assertEquals(204, response.getStatusLine().getStatusCode(), url);
         assertNull(response.getEntity());
 
         dropUnit.assertCountRecievedRequests(1);
@@ -71,19 +70,19 @@ public class PatchTestIT extends BaseRequest {
 
     @Test
     public void shouldTestWithQueryString() throws Exception {
-
+        final String url = "/dynamic/with/path/to/patch?and=variables";
         // setup dropunit endpoint
         ClientDropUnit dropUnit = new ClientDropUnit(DROP_UNIT_HOST).cleanup()
-                .withPatch("/dynamic/with/path/to/patch?and=variables")
-                .withRequestPattern(MediaType.APPLICATION_XML, "<bag>droppy</bag>")
-                .withResponseOkFromFile(MediaType.APPLICATION_XML, RESPONSE_FILE)
+                .withPatch(url)
+                .withRequestPattern(APPLICATION_XML.toString(), "<bag>droppy</bag>")
+                .withResponseOkFromFile(APPLICATION_XML.toString(), RESPONSE_FILE)
                 .drop();
 
         // invoke message on engine-under-test to use dropunit endpoint
-        HttpResponse response = httpClient.invokeHttpPatch(dropUnit.getUrl(), MediaType.APPLICATION_XML, new File(REQUEST_FILE));
+        HttpResponse response = httpClient.invokeHttpPatch(url, APPLICATION_XML.toString(), new File(REQUEST_FILE));
 
         // assert message from engine-under-test
-        assertEquals(200, response.getStatusLine().getStatusCode());
+        assertEquals(200, response.getStatusLine().getStatusCode(), url);
         String body = EntityUtils.toString(response.getEntity(), "UTF-8");
         assertNotNull(body);
         assertThat(body, containsString(readFromFile(RESPONSE_FILE)));
@@ -94,19 +93,19 @@ public class PatchTestIT extends BaseRequest {
 
     @Test
     public void shouldTestWithException() throws Exception {
-
+        final String url = "/dynamic/with/path/to/patch/with/exception";
         // setup dropunit endpoint
         ClientDropUnit dropUnit = new ClientDropUnit(DROP_UNIT_HOST).cleanup()
-                .withPatch("/dynamic/with/path/to/patch/with/exception")
-                .withRequestPattern(MediaType.APPLICATION_XML, "<bag>droppy</bag>")
-                .withResponseBadRequest(MediaType.APPLICATION_XML, "")
+                .withPatch(url)
+                .withRequestPattern(APPLICATION_XML.toString(), "<bag>droppy</bag>")
+                .withResponseBadRequest(APPLICATION_XML.toString(), "")
                 .drop();
 
         // invoke message on engine-under-test to use dropunit endpoint
-        HttpResponse response = httpClient.invokeHttpPatch(dropUnit.getUrl(), MediaType.APPLICATION_XML, new File(REQUEST_FILE));
+        HttpResponse response = httpClient.invokeHttpPatch(url, APPLICATION_XML.toString(), new File(REQUEST_FILE));
 
         // assert message from engine-under-test
-        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), response.getStatusLine().getStatusCode());
+        assertEquals(400, response.getStatusLine().getStatusCode(), url);
 
         dropUnit.assertCountRecievedRequests(1);
         dropUnit.assertNotFound(0);
@@ -114,29 +113,26 @@ public class PatchTestIT extends BaseRequest {
 
     @Test
     public void shouldTestWithConnectionTimeout() throws Exception {
-
+        final String url = "/dynamic/with/path/to/patch/and/timeout";
         // setup dropunit endpoint
         ClientDropUnit dropUnit = new ClientDropUnit(DROP_UNIT_HOST).cleanup()
-                .withPatch("/dynamic/with/path/to/patch/and/timeout")
-                .withRequestPattern(MediaType.APPLICATION_XML, "<bag>droppy</bag>")
-                .withResponseOkFromFile(MediaType.APPLICATION_XML, RESPONSE_FILE)
+                .withPatch(url)
+                .withRequestPattern(APPLICATION_XML.toString(), "<bag>droppy</bag>")
+                .withResponseOkFromFile(APPLICATION_XML.toString(), RESPONSE_FILE)
                 .withResponseDelay(20000)
                 .drop();
 
         // invoke message on engine-under-test to use dropunit endpoint
         // and assert message from engine-under-test
-        try {
-            httpClient.invokeHttpPatch(dropUnit.getUrl(),
-                    MediaType.APPLICATION_XML, new File(REQUEST_FILE),
-                    RequestConfig.custom()
-                            .setConnectionRequestTimeout(1000)
-                            .setConnectTimeout(1000)
-                            .setSocketTimeout(1000)
-                            .build());
-            fail("timeout not exceeded");
-        } catch (SocketTimeoutException e) {
-            assertTrue(true);
-        }
+        assertThrows(SocketTimeoutException.class, () ->
+                        httpClient.invokeHttpPatch(url,
+                                APPLICATION_XML.toString(), new File(REQUEST_FILE),
+                                RequestConfig.custom()
+                                        .setConnectionRequestTimeout(1000)
+                                        .setConnectTimeout(1000)
+                                        .setSocketTimeout(1000)
+                                        .build()),
+                "timeout not exceeded: " + url);
 
         dropUnit.assertCountRecievedRequests(1);
         dropUnit.assertNotFound(0);
@@ -144,20 +140,21 @@ public class PatchTestIT extends BaseRequest {
 
     @Test
     public void shouldTestWithHeaders() throws Exception {
+        final String url = "/dynamic/with/path/to/patch/with/headers";
         // setup dropunit endpoint
         ClientDropUnit dropUnit = new ClientDropUnit(DROP_UNIT_HOST).cleanup()
-                .withPatch("/dynamic/with/path/to/patch/with/headers")
-                .withHeader("Connection", "keep-alive")
-                .withRequestPattern(MediaType.APPLICATION_XML, "<bag>droppy</bag>")
-                .withResponseOkFromFile(MediaType.APPLICATION_XML, RESPONSE_FILE)
+                .withPatch(url)
+                .withHeader("Connection", "Keep-Alive")
+                .withRequestPattern(APPLICATION_XML.toString(), "<bag>droppy</bag>")
+                .withResponseOkFromFile(APPLICATION_XML.toString(), RESPONSE_FILE)
                 .drop();
 
         // invoke message on engine-under-test to use dropunit endpoint
-        HttpResponse response = httpClient.invokeHttpPatch(dropUnit.getUrl(),
-                MediaType.APPLICATION_XML, new File(REQUEST_FILE));
+        HttpResponse response = httpClient.invokeHttpPatch(url,
+                APPLICATION_XML.toString(), new File(REQUEST_FILE));
 
         // assert message from engine-under-test
-        assertEquals(200, response.getStatusLine().getStatusCode());
+        assertEquals(200, response.getStatusLine().getStatusCode(), url);
         String body = EntityUtils.toString(response.getEntity(), "UTF-8");
         assertNotNull(body);
         assertThat(body, containsString(readFromFile(RESPONSE_FILE)));
@@ -169,20 +166,21 @@ public class PatchTestIT extends BaseRequest {
 
     @Test
     public void shouldTestWithHeadersAndNoContent() throws Exception {
+        final String url = "/dynamic/with/path/to/patch/with/headers";
         // setup dropunit endpoint
         ClientDropUnit dropUnit = new ClientDropUnit(DROP_UNIT_HOST).cleanup()
-                .withPatch("/dynamic/with/path/to/patch/with/headers")
-                .withHeader("Connection", "keep-alive")
-                .withRequestPattern(MediaType.APPLICATION_XML, "<bag>droppy</bag>")
+                .withPatch(url)
+                .withHeader("Connection", "Keep-Alive")
+                .withRequestPattern(APPLICATION_XML.toString(), "<bag>droppy</bag>")
                 .withResponseNoContent()
                 .drop();
 
         // invoke message on engine-under-test to use dropunit endpoint
-        HttpResponse response = httpClient.invokeHttpPatch(dropUnit.getUrl(),
-                MediaType.APPLICATION_XML, new File(REQUEST_FILE));
+        HttpResponse response = httpClient.invokeHttpPatch(url,
+                APPLICATION_XML.toString(), new File(REQUEST_FILE));
 
         // assert message from engine-under-test
-        assertEquals(204, response.getStatusLine().getStatusCode());
+        assertEquals(204, response.getStatusLine().getStatusCode(), url);
         assertNull(response.getEntity());
 
         dropUnit.assertCountRecievedRequests(1);
@@ -192,21 +190,22 @@ public class PatchTestIT extends BaseRequest {
 
     @Test
     public void shouldFailWithHeaders() throws Exception {
+        final String url  = "/dynamic/with/path/to/patch/and/fails";
         // setup dropunit endpoint
         ClientDropUnit dropUnit = new ClientDropUnit(DROP_UNIT_HOST).cleanup()
-                .withPatch("/dynamic/with/path/to/patch/and/fails")
+                .withPatch(url)
                 .withHeader("Authorization", "<api-key>")
-                .withHeader("Connection", "keep-alive")
-                .withRequestPattern(MediaType.APPLICATION_XML, "<bag>droppy</bag>")
-                .withResponseOkFromFile(MediaType.APPLICATION_XML, RESPONSE_FILE)
+                .withHeader("Connection", "Keep-Alive")
+                .withRequestPattern(APPLICATION_XML.toString(), "<bag>droppy</bag>")
+                .withResponseOkFromFile(APPLICATION_XML.toString(), RESPONSE_FILE)
                 .drop();
 
         // invoke message on engine-under-test to use dropunit endpoint
-        HttpResponse response = httpClient.invokeHttpPatch(dropUnit.getUrl(),
-                MediaType.APPLICATION_XML, new File(REQUEST_FILE));
+        HttpResponse response = httpClient.invokeHttpPatch(url,
+                APPLICATION_XML.toString(), new File(REQUEST_FILE));
 
         // assert message from engine-under-test
-        assertEquals(404, response.getStatusLine().getStatusCode());
+        assertEquals(404, response.getStatusLine().getStatusCode(), url);
 
         dropUnit.assertCountRecievedRequests(0);
         dropUnit.assertNotFound(1);
@@ -214,6 +213,7 @@ public class PatchTestIT extends BaseRequest {
 
     @Test
     public void shouldTestMultipleWithSamePath() throws Exception {
+        final String url = "/dynamic/with/path/to/patch";
         String data1 = "<bag>droppy</bag>";
         String data2 = "<bag>candy</bag>";
         String requestBody1 = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
@@ -227,34 +227,34 @@ public class PatchTestIT extends BaseRequest {
 
         // setup dropunit endpoint
         ClientDropUnit dropUnit1 = new ClientDropUnit(DROP_UNIT_HOST).cleanup()
-                .withPatch("/dynamic/with/path/to/patch")
-                .withRequestPattern(MediaType.APPLICATION_XML, data1)
-                .withResponseOk(MediaType.APPLICATION_XML, responseBody1)
+                .withPatch(url)
+                .withRequestPattern(APPLICATION_XML.toString(), data1)
+                .withResponseOk(APPLICATION_XML.toString(), responseBody1)
                 .drop();
 
         // setup dropunit endpoint
         ClientDropUnit dropUnit2 = new ClientDropUnit(DROP_UNIT_HOST)
-                .withPatch("/dynamic/with/path/to/patch")
-                .withRequestPattern(MediaType.APPLICATION_XML, data2)
-                .withResponseOk(MediaType.APPLICATION_XML, responseBody2)
+                .withPatch(url)
+                .withRequestPattern(APPLICATION_XML.toString(), data2)
+                .withResponseOk(APPLICATION_XML.toString(), responseBody2)
                 .drop();
 
         // invoke message on engine-under-test to use dropunit endpoint
-        HttpResponse response1 = httpClient.invokeHttpPatch(dropUnit1.getUrl(),
-                MediaType.APPLICATION_XML, requestBody1);
+        HttpResponse response1 = httpClient.invokeHttpPatch(url,
+                APPLICATION_XML.toString(), requestBody1);
 
         // assert message from engine-under-test
-        assertEquals(200, response1.getStatusLine().getStatusCode());
+        assertEquals(200, response1.getStatusLine().getStatusCode(), url);
         String body1 = EntityUtils.toString(response1.getEntity(), "UTF-8");
         assertNotNull(body1);
         assertThat(body1, containsString(responseBody1));
 
         // invoke message on engine-under-test to use dropunit endpoint
-        HttpResponse response2 = httpClient.invokeHttpPatch(dropUnit2.getUrl(),
-                MediaType.APPLICATION_XML, requestBody2);
+        HttpResponse response2 = httpClient.invokeHttpPatch(url,
+                APPLICATION_XML.toString(), requestBody2);
 
         // assert message from engine-under-test
-        assertEquals(200, response2.getStatusLine().getStatusCode());
+        assertEquals(200, response2.getStatusLine().getStatusCode(), url);
         String body2 = EntityUtils.toString(response2.getEntity(), "UTF-8");
         assertNotNull(body2);
         assertThat(body2, containsString(responseBody2));

@@ -1,19 +1,19 @@
 package net.lisanza.dropunit.server.rest.dto;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.Map;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class DropUnitParametersDtoTest {
 
     ObjectMapper mapper;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         mapper = new ObjectMapper();
     }
@@ -28,7 +28,7 @@ public class DropUnitParametersDtoTest {
 
         String json = mapper.writeValueAsString(parameters);
         assertNotNull(json);
-        assertEquals("{\"matchAll\":true,\"matchValue\":false,\"included\":{\"key-1\":\"value-1\",\"key-2\":\"value-2\",\"key-3\":\"value-3\"},\"includedParameters\":{\"key-1\":\"value-1\",\"key-2\":\"value-2\",\"key-3\":\"value-3\"}}", json);
+        assertEquals("{\"matchAll\":true,\"matchValue\":false,\"included\":{\"key-1\":\"value-1\",\"key-2\":\"value-2\",\"key-3\":\"value-3\"},\"excluded\":{}}", json);
     }
 
     @Test
@@ -38,7 +38,7 @@ public class DropUnitParametersDtoTest {
                 .withParameterString("key-1=value-1&key-2=value-2&key-3=value-3");
 
         assertNotNull(parameters);
-        Map<String, String> list = parameters.getIncludedParameters();
+        Map<String, String> list = parameters.getIncluded();
         assertNotNull(list);
         assertEquals(3, list.keySet().size());
         assertNotNull(list.get("key-1"));
@@ -50,6 +50,6 @@ public class DropUnitParametersDtoTest {
 
         String json = mapper.writeValueAsString(parameters);
         assertNotNull(json);
-        assertEquals("{\"matchAll\":true,\"matchValue\":false,\"included\":{\"key-1\":\"value-1\",\"key-2\":\"value-2\",\"key-3\":\"value-3\"},\"includedParameters\":{\"key-1\":\"value-1\",\"key-2\":\"value-2\",\"key-3\":\"value-3\"}}", json);
+        assertEquals("{\"matchAll\":true,\"matchValue\":false,\"included\":{\"key-1\":\"value-1\",\"key-2\":\"value-2\",\"key-3\":\"value-3\"},\"excluded\":{}}", json);
     }
 }

@@ -1,154 +1,164 @@
 package net.lisanza.dropunit.server.rest.controlers;
 
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
 import net.lisanza.dropunit.server.rest.constants.RequestMappings;
-import net.lisanza.dropunit.server.services.DropUnitCount;
+import net.lisanza.dropunit.server.services.DropUnitCounters;
 import net.lisanza.dropunit.server.services.DropUnitEndpoint;
 import net.lisanza.dropunit.server.services.EndpointLookupService;
-import net.lisanza.dropunit.server.services.EndpointRegistrationService;
 import net.lisanza.dropunit.server.services.data.ReceivedRequest;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.ws.rs.BadRequestException;
-import javax.ws.rs.DELETE;
-import javax.ws.rs.GET;
-import javax.ws.rs.PATCH;
-import javax.ws.rs.POST;
-import javax.ws.rs.PUT;
-import javax.ws.rs.Path;
-import javax.ws.rs.core.Context;
-import javax.ws.rs.core.Response;
 import java.util.Enumeration;
 
-@Path(RequestMappings.ROOT_SERVICE)
+@Slf4j
+@RestController
+@RequestMapping(RequestMappings.ROOT_SERVICE)
 public class DropUnitController {
-    private static final Logger LOGGER = LoggerFactory.getLogger(DropUnitController.class);
 
-    private final DropUnitCount dropUnitCount;
-    private final EndpointRegistrationService registrationService;
+    private final DropUnitCounters dropUnitCounters;
     private final EndpointLookupService lookupService;
 
-    public DropUnitController(EndpointRegistrationService registrationService,
-                              EndpointLookupService lookupService,
-                              DropUnitCount dropUnitCount) {
-        this.registrationService = registrationService;
+    public DropUnitController(EndpointLookupService lookupService,
+                              DropUnitCounters dropUnitCounters) {
         this.lookupService = lookupService;
-        this.dropUnitCount = dropUnitCount;
+        this.dropUnitCounters = dropUnitCounters;
     }
 
-    @GET
-    @Path("{any: .*}")
-    public Response dropUnitGet(@Context HttpServletRequest request) {
-        dropUnitCount.incrHttpGet();
+    @GetMapping("/**")
+    public ResponseEntity<String> dropUnitGet(HttpServletRequest request) {
+        dropUnitCounters.incrementGet();
         return executeDropUnit(request, "GET", "");
     }
 
-    @POST
-    @Path("{any: .*}")
-    public Response dropUnitPost(@Context HttpServletRequest request,
-                                 String content) {
-        dropUnitCount.incrHttpPost();
+    @PostMapping("/**")
+    public ResponseEntity<String> dropUnitPost(HttpServletRequest request,
+                                               @RequestBody(required = false) String content) {
+        dropUnitCounters.incrementPost();
         return executeDropUnit(request, "POST", content);
     }
 
-    @PUT
-    @Path("{any: .*}")
-    public Response dropUnitPut(@Context HttpServletRequest request,
-                                String content) {
-        dropUnitCount.incrHttpPut();
+    @PutMapping("/**")
+    public ResponseEntity<String> dropUnitPut(HttpServletRequest request,
+                                              @RequestBody(required = false) String content) {
+        dropUnitCounters.incrementPut();
         return executeDropUnit(request, "PUT", content);
     }
 
-    @DELETE
-    @Path("{any: .*}")
-    public Response dropUnitDelete(@Context HttpServletRequest request,
-                                   String content) {
-        dropUnitCount.incrHttpDelete();
+    @DeleteMapping("/**")
+    public ResponseEntity<String> dropUnitDelete(HttpServletRequest request,
+                                                 @RequestBody(required = false) String content) {
+        dropUnitCounters.incrementDelete();
         return executeDropUnit(request, "DELETE", content);
     }
 
-    @PATCH
-    @Path("{any: .*}")
-    public Response dropUnitPatch(@Context HttpServletRequest request,
-                                  String content) {
-        dropUnitCount.incrHttpPut();
+    @PatchMapping("/**")
+    public ResponseEntity<String> dropUnitPatch(HttpServletRequest request,
+                                                @RequestBody(required = false) String content) {
+        dropUnitCounters.incrementPatch();
         return executeDropUnit(request, "PATCH", content);
     }
 
-    public Response executeDropUnit(HttpServletRequest request, String method, String content) {
+    public ResponseEntity<String> executeDropUnit(HttpServletRequest request,
+                                                  String method,
+                                                  String content) {
         ReceivedRequest receivedRequest = new ReceivedRequest()
-                .withPath(request.getPathInfo())
+                .withPath(getRequestPath(request))
                 .withQueryString(request.getQueryString())
                 .withMethod(method)
                 .withReceived(content);
         Enumeration<String> headerNames = request.getHeaderNames();
-        String name;
-        while (headerNames.hasMoreElements()) {
-            name = headerNames.nextElement();
+        while (headerNames != null && headerNames.hasMoreElements()) {
+            String name = headerNames.nextElement();
             receivedRequest.addHeader(name, request.getHeader(name));
         }
-        LOGGER.debug("received request: {}", receivedRequest);
+        log.debug("received request: {}", receivedRequest);
         return processReceivedRequest(receivedRequest);
     }
 
-    public Response processReceivedRequest(ReceivedRequest receivedRequest) {
-        if (receivedRequest == null) {
-            LOGGER.warn("'received request' is missing!");
-            throw new BadRequestException("'received request' is missing!");
-        }
+    private String getRequestPath(HttpServletRequest request) {
+        return request.getRequestURI()
+                .substring(request.getContextPath().length());
+    }
 
-        DropUnitEndpoint endpoint = lookupService.lookupEndpoint(receivedRequest);
-        LOGGER.debug(endpoint.requestInfoString());
-        // Response build up
+    public ResponseEntity<String> processReceivedRequest(ReceivedRequest receivedRequest) {
+        if (receivedRequest == null) {
+            log.warn("'received request' is missing!");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "'received request' is missing!");
+        }
+        DropUnitEndpoint endpoint =
+                lookupService.lookupEndpoint(receivedRequest);
+        log.debug(endpoint.requestInfoString());
         return generateResponse(endpoint);
     }
 
-    private Response generateResponse(DropUnitEndpoint endpoint) {
+    private ResponseEntity<String> generateResponse(DropUnitEndpoint endpoint) {
         waitToRespond(endpoint.getDelay());
-        Response.ResponseBuilder responseBuilder = buildResponse(endpoint);
+        ResponseEntity.BodyBuilder responseBuilder =
+                buildResponse(endpoint);
         addHeaders(endpoint, responseBuilder);
         if (endpoint.getResponse() != null) {
             addContentType(endpoint, responseBuilder);
-            addContent(endpoint, responseBuilder);
+            return addContent(endpoint, responseBuilder);
         }
         return responseBuilder.build();
     }
 
-    private Response.ResponseBuilder buildResponse(DropUnitEndpoint dropUnitEndpoint) {
-        LOGGER.info("response code: {}", dropUnitEndpoint.getResponse().getCode());
-        return Response.status(Response.Status.fromStatusCode(dropUnitEndpoint.getResponse().getCode()));
+    private ResponseEntity.BodyBuilder buildResponse(DropUnitEndpoint dropUnitEndpoint) {
+        int responseCode = dropUnitEndpoint.getResponse().getCode();
+        log.info("response code: {}", responseCode);
+        return ResponseEntity.status(responseCode);
     }
 
-    private void addHeaders(DropUnitEndpoint dropUnitEndpoint, Response.ResponseBuilder responseBuilder) {
-        if ((dropUnitEndpoint.getResponse().getHeaders() != null)
-                && (0 < dropUnitEndpoint.getResponse().getHeaders().size())) {
+    private void addHeaders(DropUnitEndpoint dropUnitEndpoint,
+                            ResponseEntity.BodyBuilder responseBuilder) {
+        if (dropUnitEndpoint.getResponse().getHeaders() != null
+                && !dropUnitEndpoint.getResponse().getHeaders().isEmpty()) {
             for (String hdrKey : dropUnitEndpoint.getResponse().getHeaders().keySet()) {
-                responseBuilder.header(hdrKey, dropUnitEndpoint.getResponse().getHeaders().get(hdrKey));
+                responseBuilder.header(hdrKey,
+                        dropUnitEndpoint.getResponse()
+                                .getHeaders().get(hdrKey));
             }
         }
     }
 
-    private void addContentType(DropUnitEndpoint dropUnitEndpoint, Response.ResponseBuilder responseBuilder) {
+    private void addContentType(DropUnitEndpoint dropUnitEndpoint,
+                                ResponseEntity.BodyBuilder responseBuilder) {
         if (dropUnitEndpoint.getResponse().getContentType() != null) {
-            responseBuilder.header("Content-type", dropUnitEndpoint.getResponse().getContentType());
+            responseBuilder.header(
+                    HttpHeaders.CONTENT_TYPE,
+                    dropUnitEndpoint.getResponse().getContentType());
         }
     }
 
-    private void addContent(DropUnitEndpoint dropUnitEndpoint, Response.ResponseBuilder responseBuilder) {
+    private ResponseEntity<String> addContent(DropUnitEndpoint dropUnitEndpoint,
+                                              ResponseEntity.BodyBuilder responseBuilder) {
         if (dropUnitEndpoint.getResponse().getBody() != null) {
-            responseBuilder.entity(dropUnitEndpoint.getResponse().getBody());
-        } else {
-            responseBuilder.entity("");
+            return responseBuilder.body(
+                    dropUnitEndpoint.getResponse().getBody());
         }
+        return responseBuilder.body("");
     }
 
     private void waitToRespond(int delay) {
-        if (0 < delay) {
+        if (delay > 0) {
             try {
                 Thread.sleep(delay);
             } catch (InterruptedException e) {
-                // do nothing
+                Thread.currentThread().interrupt();
             }
         }
     }

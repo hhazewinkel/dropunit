@@ -1,34 +1,19 @@
 package net.lisanza.dropunit.server.services;
 
+import lombok.Getter;
+import lombok.Setter;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@Getter
+@Setter
 public class DropUnitEndpointRequest {
 
     protected String contentType;
 
     private List<String> patterns;
-
-    // Getters and Setters
-
-    public String getContentType() {
-        return contentType;
-    }
-
-    public void setContentType(String contentType) {
-        this.contentType = contentType;
-    }
-
-
-    public List<String> getPatterns() {
-        return patterns;
-    }
-
-    public void setPatterns(List<String> patterns) {
-        this.patterns = patterns;
-    }
 
     // Builders
 

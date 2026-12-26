@@ -5,38 +5,36 @@ import net.lisanza.dropunit.integrationtest.BaseRequest;
 import org.apache.http.HttpResponse;
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.util.EntityUtils;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
 import java.io.File;
 import java.net.SocketTimeoutException;
 
 import static net.lisanza.dropunit.server.utils.FileUtils.readFromFile;
 import static org.hamcrest.CoreMatchers.containsString;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertThat;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.springframework.util.MimeTypeUtils.APPLICATION_XML;
 
 public class PutTestIT extends BaseRequest {
 
     @Test
     public void shouldTestWithPath() throws Exception {
-
+        final String url = "test-put/with/path";
         // setup dropunit endpoint
         ClientDropUnit dropUnit = new ClientDropUnit(DROP_UNIT_HOST).cleanup()
-                .withPut("test-put/with/path")
-                .withRequestPattern(MediaType.APPLICATION_XML, "<bag>droppy</bag>")
-                .withResponseOkFromFile(MediaType.APPLICATION_XML, RESPONSE_FILE)
+                .withPut(url)
+                .withRequestPattern(APPLICATION_XML.toString(), "<bag>droppy</bag>")
+                .withResponseOkFromFile(APPLICATION_XML.toString(), RESPONSE_FILE)
                 .drop();
 
         // invoke message on engine-under-test to use dropunit endpoint
-        HttpResponse response = httpClient.invokeHttpPut(dropUnit.getUrl(), MediaType.APPLICATION_XML, new File(REQUEST_FILE));
+        HttpResponse response = httpClient.invokeHttpPut(url, APPLICATION_XML.toString(), new File(REQUEST_FILE));
 
         // assert message from engine-under-test
-        assertEquals(200, response.getStatusLine().getStatusCode());
+        assertEquals(200, response.getStatusLine().getStatusCode(), url);
         String body = EntityUtils.toString(response.getEntity(), "UTF-8");
         assertNotNull(body);
         assertThat(body, containsString(readFromFile(RESPONSE_FILE)));
@@ -48,19 +46,19 @@ public class PutTestIT extends BaseRequest {
 
     @Test
     public void shouldTestWithQueryString() throws Exception {
-
+        final String url = "test-put";
         // setup dropunit endpoint
         ClientDropUnit dropUnit = new ClientDropUnit(DROP_UNIT_HOST).cleanup()
-                .withPut("test-put")
-                .withRequestPattern(MediaType.APPLICATION_XML, "<bag>droppy</bag>")
-                .withResponseOkFromFile(MediaType.APPLICATION_XML, RESPONSE_FILE)
+                .withPut(url)
+                .withRequestPattern(APPLICATION_XML.toString(), "<bag>droppy</bag>")
+                .withResponseOkFromFile(APPLICATION_XML.toString(), RESPONSE_FILE)
                 .drop();
 
         // invoke message on engine-under-test to use dropunit endpoint
-        HttpResponse response = httpClient.invokeHttpPut(dropUnit.getUrl(), MediaType.APPLICATION_XML, new File(REQUEST_FILE));
+        HttpResponse response = httpClient.invokeHttpPut(url, APPLICATION_XML.toString(), new File(REQUEST_FILE));
 
         // assert message from engine-under-test
-        assertEquals(200, response.getStatusLine().getStatusCode());
+        assertEquals(200, response.getStatusLine().getStatusCode(), url);
         String body = EntityUtils.toString(response.getEntity(), "UTF-8");
         assertNotNull(body);
         assertThat(body, containsString(readFromFile(RESPONSE_FILE)));
@@ -72,19 +70,19 @@ public class PutTestIT extends BaseRequest {
 
     @Test
     public void shouldTestWithException() throws Exception {
-
+        final String url = "test-put-exception";
         // setup dropunit endpoint
         ClientDropUnit dropUnit = new ClientDropUnit(DROP_UNIT_HOST).cleanup()
-                .withPut("test-put-exception")
-                .withRequestPattern(MediaType.APPLICATION_XML, "<bag>droppy</bag>")
-                .withResponseBadRequest(MediaType.APPLICATION_XML, "")
+                .withPut(url)
+                .withRequestPattern(APPLICATION_XML.toString(), "<bag>droppy</bag>")
+                .withResponseBadRequest(APPLICATION_XML.toString(), "")
                 .drop();
 
         // invoke message on engine-under-test to use dropunit endpoint
-        HttpResponse response = httpClient.invokeHttpPut(dropUnit.getUrl(), MediaType.APPLICATION_XML, new File(REQUEST_FILE));
+        HttpResponse response = httpClient.invokeHttpPut(url, APPLICATION_XML.toString(), new File(REQUEST_FILE));
 
         // assert message from engine-under-test
-        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), response.getStatusLine().getStatusCode());
+        assertEquals(400, response.getStatusLine().getStatusCode(), url);
 
         dropUnit.assertCountRecievedRequests(1);
         dropUnit.assertReceivedFromPatterns(1);
@@ -93,29 +91,26 @@ public class PutTestIT extends BaseRequest {
 
     @Test
     public void shouldTestWithConnectionTimeout() throws Exception {
-
+        final String url = "test-put";
         // setup dropunit endpoint
         ClientDropUnit dropUnit = new ClientDropUnit(DROP_UNIT_HOST).cleanup()
-                .withPut("test-put")
-                .withRequestPattern(MediaType.APPLICATION_XML, "<bag>droppy</bag>")
-                .withResponseOkFromFile(MediaType.APPLICATION_XML, RESPONSE_FILE)
+                .withPut(url)
+                .withRequestPattern(APPLICATION_XML.toString(), "<bag>droppy</bag>")
+                .withResponseOkFromFile(APPLICATION_XML.toString(), RESPONSE_FILE)
                 .withResponseDelay(20000)
                 .drop();
 
         // invoke message on engine-under-test to use dropunit endpoint
         // and assert message from engine-under-test
-        try {
-            httpClient.invokeHttpPut(dropUnit.getUrl(),
-                    MediaType.APPLICATION_XML, new File(REQUEST_FILE),
+        assertThrows(SocketTimeoutException.class, () ->
+            httpClient.invokeHttpPut(url,
+                    APPLICATION_XML.toString(), new File(REQUEST_FILE),
                     RequestConfig.custom()
                             .setConnectionRequestTimeout(1000)
                             .setConnectTimeout(1000)
                             .setSocketTimeout(1000)
-                            .build());
-            fail("timeout not exceeded");
-        } catch (SocketTimeoutException e) {
-            assertTrue(true);
-        }
+                            .build()),
+                "timeout not exceeded");
 
         dropUnit.assertCountRecievedRequests(1);
         dropUnit.assertReceivedFromPatterns(1);
@@ -123,20 +118,21 @@ public class PutTestIT extends BaseRequest {
     }
     @Test
     public void shouldTestWithHeaders() throws Exception {
+        final String url = "test-put/with/path";
         // setup dropunit endpoint
         ClientDropUnit dropUnit = new ClientDropUnit(DROP_UNIT_HOST).cleanup()
-                .withPut("test-put/with/path")
-                .withRequestPattern(MediaType.APPLICATION_XML, "<bag>droppy</bag>")
-                .withHeader("Connection", "keep-alive")
-                .withResponseOkFromFile(MediaType.APPLICATION_XML, RESPONSE_FILE)
+                .withPut(url)
+                .withRequestPattern(APPLICATION_XML.toString(), "<bag>droppy</bag>")
+                .withHeader("Connection", "Keep-Alive")
+                .withResponseOkFromFile(APPLICATION_XML.toString(), RESPONSE_FILE)
                 .drop();
 
         // invoke message on engine-under-test to use dropunit endpoint
-        HttpResponse response = httpClient.invokeHttpPut(dropUnit.getUrl(),
-                MediaType.APPLICATION_XML, new File(REQUEST_FILE));
+        HttpResponse response = httpClient.invokeHttpPut(url,
+                APPLICATION_XML.toString(), new File(REQUEST_FILE));
 
         // assert message from engine-under-test
-        assertEquals(200, response.getStatusLine().getStatusCode());
+        assertEquals(200, response.getStatusLine().getStatusCode(), url);
         String body = EntityUtils.toString(response.getEntity(), "UTF-8");
         assertNotNull(body);
         assertThat(body, containsString(readFromFile(RESPONSE_FILE)));
@@ -148,21 +144,22 @@ public class PutTestIT extends BaseRequest {
 
     @Test
     public void shouldFailWithHeaders() throws Exception {
+        final String url = "test-put/with/path";
         // setup dropunit endpoint
         ClientDropUnit dropUnit = new ClientDropUnit(DROP_UNIT_HOST).cleanup()
-                .withPut("test-put/with/path")
-                .withRequestPattern(MediaType.APPLICATION_XML, "<bag>droppy</bag>")
+                .withPut(url)
+                .withRequestPattern(APPLICATION_XML.toString(), "<bag>droppy</bag>")
                 .withHeader("Authorization", "<api-key>")
-                .withHeader("Connection", "keep-alive")
-                .withResponseOkFromFile(MediaType.APPLICATION_XML, RESPONSE_FILE)
+                .withHeader("Connection", "Keep-Alive")
+                .withResponseOkFromFile(APPLICATION_XML.toString(), RESPONSE_FILE)
                 .drop();
 
         // invoke message on engine-under-test to use dropunit endpoint
-        HttpResponse response = httpClient.invokeHttpPut(dropUnit.getUrl(),
-                MediaType.APPLICATION_XML, new File(REQUEST_FILE));
+        HttpResponse response = httpClient.invokeHttpPut(url,
+                APPLICATION_XML.toString(), new File(REQUEST_FILE));
 
         // assert message from engine-under-test
-        assertEquals(404, response.getStatusLine().getStatusCode());
+        assertEquals(404, response.getStatusLine().getStatusCode(), url);
 
         dropUnit.assertCountRecievedRequests(0);
         dropUnit.assertNotFound(1);

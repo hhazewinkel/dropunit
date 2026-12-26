@@ -1,0 +1,11 @@
+
+proxyUrl: http://172.20.0.11:9080
+
+logging:
+  console:
+    enabled: true
+  level:
+    root: INFO
+    net.lisanza: DEBUG
+    org.springframework.web: DEBUG
+    org.springframework.web.filter.CommonsRequestLoggingFilter: DEBUG

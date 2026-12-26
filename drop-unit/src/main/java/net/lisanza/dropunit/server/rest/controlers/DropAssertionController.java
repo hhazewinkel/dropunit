@@ -1,23 +1,21 @@
 package net.lisanza.dropunit.server.rest.controlers;
 
+import lombok.extern.slf4j.Slf4j;
 import net.lisanza.dropunit.server.rest.constants.RequestMappings;
 import net.lisanza.dropunit.server.rest.dto.DropUnitRegistrationResponseDto;
 import net.lisanza.dropunit.server.rest.dto.ReceivedRequestDto;
-import net.lisanza.dropunit.server.services.DropUnitCount;
 import net.lisanza.dropunit.server.services.DropUnitEndpoint;
 import net.lisanza.dropunit.server.services.EndpointRegistrationService;
 import net.lisanza.dropunit.server.services.data.ReceivedRequest;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
-import javax.ws.rs.DELETE;
-import javax.ws.rs.GET;
-import javax.ws.rs.InternalServerErrorException;
-import javax.ws.rs.NotFoundException;
-import javax.ws.rs.Path;
-import javax.ws.rs.PathParam;
-import javax.ws.rs.Produces;
-import javax.ws.rs.core.MediaType;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -25,143 +23,148 @@ import java.util.List;
 import static net.lisanza.dropunit.server.rest.constants.RequestMappings.URI_CLEARALLDROPS;
 import static net.lisanza.dropunit.server.rest.constants.RequestMappings.URI_COUNT_DROPID;
 import static net.lisanza.dropunit.server.rest.constants.RequestMappings.URI_COUNT_NOTFOUND;
-import static net.lisanza.dropunit.server.rest.constants.RequestMappings.URI_DELIVERY_ENDPOINT_DROPID;
 import static net.lisanza.dropunit.server.rest.constants.RequestMappings.URI_GETALLDROPS;
 import static net.lisanza.dropunit.server.rest.constants.RequestMappings.URI_GETALLNOTFOUNDS;
 import static net.lisanza.dropunit.server.rest.constants.RequestMappings.URI_RECIEVED_DROPID_NUMBER;
 
-@Produces(MediaType.APPLICATION_JSON) // we produce always JSON. We might read other media types.
-@Path(RequestMappings.DROP_UNIT_SERVICE)
+@Slf4j
+@RestController
+@RequestMapping(path = RequestMappings.DROP_UNIT_SERVICE,
+        produces = MediaType.APPLICATION_JSON_VALUE)
 public class DropAssertionController {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(DropAssertionController.class);
-
-    private final DropUnitCount dropUnitCount;
     private final EndpointRegistrationService dropUnitService;
 
-    public DropAssertionController(EndpointRegistrationService dropUnitService,
-                                   DropUnitCount dropUnitCount) {
+    public DropAssertionController(final EndpointRegistrationService dropUnitService) {
         this.dropUnitService = dropUnitService;
-        this.dropUnitCount = dropUnitCount;
     }
 
-    @DELETE
-    @Path(URI_CLEARALLDROPS)
+    @DeleteMapping(path = URI_CLEARALLDROPS)
     public String clearAllDrop() {
-        LOGGER.debug("Called clearAllDrop");
-        return dropUnitService.dropAll();
+        log.debug("Called clearAllDrop");
+        return dropUnitService.dropDynamic();
     }
 
-    @GET
-    @Path(URI_GETALLDROPS)
+    @GetMapping(path = URI_GETALLDROPS)
     public Collection<DropUnitEndpoint> getAllDrop() {
         try {
-            LOGGER.debug("Called getAllDrop");
+            log.debug("Called getAllDrop");
             return dropUnitService.getDynamicRegistrations();
+
         } catch (Exception e) {
-            LOGGER.warn("Failure generating response getAllDrop", e);
+            log.warn("Failure generating response getAllDrop", e);
+
+            throw new ResponseStatusException(
+                    HttpStatus.INTERNAL_SERVER_ERROR, null, e);
         }
-        throw new InternalServerErrorException();
     }
 
-    @GET
-    @Path(URI_GETALLNOTFOUNDS)
+    @GetMapping(path = URI_GETALLNOTFOUNDS)
     public Collection<ReceivedRequestDto> getNotFound() {
         try {
-            LOGGER.debug("Called get all not found registrations.");
-            List<ReceivedRequestDto> notFoundReceivedRequestDto = new ArrayList<>();
-            for (ReceivedRequest receivedRequest: dropUnitService.getAllNotFound()) {
-                notFoundReceivedRequestDto.add(new ReceivedRequestDto()
-                        .withPath(receivedRequest.getPath())
-                        .withQueryString(receivedRequest.getQueryString())
-                        .withMethod(receivedRequest.getMethod())
-                        .withHeaders(receivedRequest.getHeaders()));
+            log.debug("Called get all not found registrations.");
+
+            List<ReceivedRequestDto> notFoundReceivedRequestDto =
+                    new ArrayList<>();
+
+            for (ReceivedRequest receivedRequest :
+                    dropUnitService.getNotFoundRegistrations()) {
+
+                notFoundReceivedRequestDto.add(
+                        new ReceivedRequestDto()
+                                .withPath(receivedRequest.getPath())
+                                .withQueryString(receivedRequest.getQueryString())
+                                .withMethod(receivedRequest.getMethod())
+                                .withHeaders(receivedRequest.getHeaders()));
             }
+
             return notFoundReceivedRequestDto;
+
         } catch (Exception e) {
-            LOGGER.warn("Failure generating response getNotFound", e);
+            log.warn("Failure generating response getNotFound", e);
+
+            throw new ResponseStatusException(
+                    HttpStatus.INTERNAL_SERVER_ERROR, null, e);
         }
-        throw new InternalServerErrorException();
     }
 
-    @GET
-    @Path(URI_COUNT_NOTFOUND)
+    @GetMapping(path = URI_COUNT_NOTFOUND)
     public DropUnitRegistrationResponseDto getCountNotFound() {
         try {
-            LOGGER.debug("Called getCountNotFound");
+            log.debug("Called getCountNotFound");
+
             return new DropUnitRegistrationResponseDto()
                     .withResult("OK")
-                    .withCount(dropUnitService.getAllNotFound().size());
+                    .withCount(dropUnitService.getNotFoundRegistrations().size());
+
         } catch (Exception e) {
-            LOGGER.warn("Failure generating response getCountNotFound", e);
+            log.warn("Failure generating response getCountNotFound", e);
+
+            throw new ResponseStatusException(
+                    HttpStatus.INTERNAL_SERVER_ERROR, null, e);
         }
-        throw new InternalServerErrorException();
     }
 
-    @GET
-    @Path(URI_COUNT_DROPID)
-    public DropUnitRegistrationResponseDto getDropCount(@PathParam("dropId") String dropId) {
+    @GetMapping(path = URI_COUNT_DROPID)
+    public DropUnitRegistrationResponseDto getDropCount(
+            @PathVariable("dropId") String dropId) {
+
         try {
-            LOGGER.debug("Called getDropCount");
-            DropUnitEndpoint endpoint = dropUnitService.lookupEndpoint(dropId);
+            log.debug("Called getDropCount");
+
+            DropUnitEndpoint endpoint =
+                    dropUnitService.lookupEndpoint(dropId);
+
             if (endpoint != null) {
                 return new DropUnitRegistrationResponseDto()
                         .withId(dropId)
                         .withResult("OK")
                         .withCount(endpoint.getCount());
             }
+
         } catch (Exception e) {
-            LOGGER.warn("Failure generating response getDropCount", e);
+            log.warn("Failure generating response getDropCount", e);
         }
-        throw new NotFoundException("could not find endpoint:" + dropId);
+
+        throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "could not find endpoint:" + dropId);
     }
 
-    @DELETE
-    @Path(URI_DELIVERY_ENDPOINT_DROPID)
-    public DropUnitRegistrationResponseDto deleteEndpoint(@PathParam("dropId") String dropId) {
-        boolean found = false;
-        try {
-            LOGGER.debug("Called deleteEndpoint");
-            DropUnitEndpoint endpoint = dropUnitService.deregister(dropId);
-            if (endpoint != null) {
-                found = true;
-                return new DropUnitRegistrationResponseDto()
-                        .withId(dropId)
-                        .withResult("deleted")
-                        .withCount(endpoint.getCount());
-            }
-        } catch (Exception e) {
-            LOGGER.warn("Failure generating response getDropCount", e);
-        }
-        if (found) {
-            throw new NotFoundException("could not find endpoint:" + dropId);
-        } else {
-            throw new InternalServerErrorException();
-        }
-    }
+    @GetMapping(path = URI_RECIEVED_DROPID_NUMBER)
+    public String getRecieved(
+            @PathVariable("dropId") String dropId,
+            @PathVariable("number") int number) {
 
-    @GET
-    @Path(URI_RECIEVED_DROPID_NUMBER)
-    public String getRecieved(@PathParam("dropId") String dropId,
-                              @PathParam("number") int number) {
         boolean found = false;
+
         try {
-            LOGGER.debug("Called getDropCount");
-            DropUnitEndpoint endpoint = dropUnitService.lookupEndpoint(dropId);
+            log.debug("Called getRecieved");
+
+            DropUnitEndpoint endpoint =
+                    dropUnitService.lookupEndpoint(dropId);
+
             if (endpoint != null) {
                 found = true;
+
                 if ((0 < number)
                         && (number <= endpoint.getReceivedSize())) {
+
                     return endpoint.getReceived(number).getBody();
                 }
             }
+
         } catch (Exception e) {
-            LOGGER.warn("Failure generating response getDropCount", e);
+            log.warn("Failure generating response getRecieved", e);
         }
+
         if (found) {
-            throw new NotFoundException("could not find endpoint:" + dropId);
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "could not find endpoint:" + dropId);
         } else {
-            throw new InternalServerErrorException();
+            throw new ResponseStatusException(
+                    HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 }

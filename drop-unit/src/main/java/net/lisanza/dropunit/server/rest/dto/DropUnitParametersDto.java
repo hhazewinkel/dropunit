@@ -1,15 +1,17 @@
 package net.lisanza.dropunit.server.rest.dto;
 
 
-import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.LinkedHashMap;
 
 import static org.apache.commons.lang3.StringUtils.isNotEmpty;
 
-@JsonInclude(JsonInclude.Include.NON_EMPTY)
+@Getter
+@Setter
 @JsonPropertyOrder({"matchAll", "matchValue", "included", "excluded"})
 public class DropUnitParametersDto {
 
@@ -25,38 +27,14 @@ public class DropUnitParametersDto {
     @JsonProperty("excluded")
     private LinkedHashMap<String, String> excluded = new LinkedHashMap<>();
 
-    public boolean isMatchAll() {
-        return matchAll;
-    }
-
-    public void setMatchAll(boolean matchAll) {
-        this.matchAll = matchAll;
-    }
-
     public DropUnitParametersDto withMatchAll(boolean matchAll) {
         this.matchAll = matchAll;
         return this;
     }
 
-    public boolean isMatchValue() {
-        return matchValue;
-    }
-
-    public void setMatchValue(boolean matchValue) {
-        this.matchValue = matchValue;
-    }
-
     public DropUnitParametersDto withMatchValue(boolean matchValue) {
         this.matchValue = matchValue;
         return this;
-    }
-
-    public LinkedHashMap<String, String> getIncludedParameters() {
-        return included;
-    }
-
-    public void setIncludedParameters(LinkedHashMap<String, String> parameters) {
-        this.included = parameters;
     }
 
     public DropUnitParametersDto withParameter(String key, String value) {
@@ -73,14 +51,6 @@ public class DropUnitParametersDto {
             }
         }
         return this;
-    }
-
-    public LinkedHashMap<String, String> getExcludedParameters() {
-        return excluded;
-    }
-
-    public void setExcludedParameters(LinkedHashMap<String, String> parameters) {
-        this.excluded = parameters;
     }
 
     public DropUnitParametersDto withoutParameter(String key, String value) {

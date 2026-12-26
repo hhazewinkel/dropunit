@@ -1,6 +1,6 @@
-FROM openjdk:17
-
+FROM eclipse-temurin:21-jdk
 RUN mkdir /application
 
 WORKDIR /application
-ENTRYPOINT java -jar target/dropunit-simulator.jar server config/config-it.yml
+
+ENTRYPOINT ["java", "-jar", "target/drop-unit-simulator.jar", "--spring.profiles.active=docker"]

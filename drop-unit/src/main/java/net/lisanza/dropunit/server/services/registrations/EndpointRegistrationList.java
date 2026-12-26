@@ -1,24 +1,23 @@
-package net.lisanza.dropunit.server.services;
+package net.lisanza.dropunit.server.services.registrations;
 
+import lombok.extern.slf4j.Slf4j;
+import net.lisanza.dropunit.server.services.DropUnitEndpoint;
+import net.lisanza.dropunit.server.services.exceptions.DropUnitBadRequest;
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
-import javax.ws.rs.BadRequestException;
 import java.util.ArrayList;
 
-class EndpointRegistrations extends ArrayList<DropUnitEndpoint> {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(EndpointRegistrations.class);
+@Slf4j
+public class EndpointRegistrationList extends ArrayList<DropUnitEndpoint> {
 
     public DropUnitEndpoint findById(final String dropId) {
         if (StringUtils.isEmpty(dropId)) {
-            LOGGER.warn("'dropId' is missing!");
-            throw new BadRequestException("'dropId' is missing!");
+            log.warn("'dropId' is missing!");
+            throw new DropUnitBadRequest("'dropId' is missing!");
         }
         DropUnitEndpoint endpoint = findInList(dropId);
         if (endpoint == null) {
-            LOGGER.warn("no endpoint registered for {}", dropId);
+            log.warn("no endpoint registered for {}", dropId);
         }
         return endpoint;
     }

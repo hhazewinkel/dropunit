@@ -1,16 +1,15 @@
 package net.lisanza.dropunit.server.services;
 
+import jakarta.validation.ValidationException;
+import lombok.extern.slf4j.Slf4j;
 import net.lisanza.dropunit.server.services.data.ReceivedRequest;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
-import javax.validation.ValidationException;
 import java.util.Map;
 
 import static org.apache.commons.lang3.StringUtils.isEmpty;
 
+@Slf4j
 public class EndpointValidator {
-    private static final Logger LOGGER = LoggerFactory.getLogger(EndpointValidator.class);
 
     protected void validate(DropUnitEndpoint endpoint, ReceivedRequest receivedRequest) {
         // validate
@@ -29,25 +28,35 @@ public class EndpointValidator {
     }
 
     protected void validateRequestHeader(String name, String endpointValue, String requestValue) {
-        LOGGER.debug("validateRequestHeader({}): '{}' <> '{}'", name, endpointValue, requestValue);
+        log.debug("validateRequestHeader({}): '{}' <> '{}'", name, endpointValue, requestValue);
         if (isEmpty(endpointValue)
                 && isEmpty(requestValue)) {
             return;
         }
-        if (!isEmpty(endpointValue)
-                && !isEmpty(requestValue)
-                && (endpointValue.equals(requestValue))) {
+        if (compareHeaderValues(name, endpointValue, requestValue)) {
             return;
         }
         throw new ValidationException("header: '" + name + "' : '" + endpointValue + "' != request '" + requestValue + "'");
     }
 
+    private boolean compareHeaderValues(String name, String endpointValue, String requestValue) {
+        if ("Connection".equals(name)) {
+            return !isEmpty(endpointValue)
+                    && !isEmpty(requestValue)
+                    && (endpointValue.equalsIgnoreCase(requestValue));
+        } else {
+            return !isEmpty(endpointValue)
+                    && !isEmpty(requestValue)
+                    && (endpointValue.equals(requestValue));
+        }
+    }
+
     protected void validateRequestParameters(EndPointParameters parameters, String requestQueryString) {
-        LOGGER.debug("validateRequestParameters");
+        log.debug("validateRequestParameters");
         if (parameters == null) {
             return;
         }
-        EndPointParameters.EndPointParameterComparison result  = parameters.doesMatch(requestQueryString);
+        EndPointParameters.EndPointParameterComparison result = parameters.doesMatch(requestQueryString);
         if (result.equals(EndPointParameters.EndPointParameterComparison.MATCH_OK)) {
             return;
         }
@@ -55,7 +64,7 @@ public class EndpointValidator {
     }
 
     protected void validateRequestContentType(String endpointContentType, String requestContentType) {
-        LOGGER.debug("validateRequestContentType: '{}' <> '{}'", endpointContentType, requestContentType);
+        log.debug("validateRequestContentType: '{}' <> '{}'", endpointContentType, requestContentType);
         if (isEmpty(endpointContentType)
                 && isEmpty(requestContentType)) {
             return;
@@ -71,7 +80,7 @@ public class EndpointValidator {
     private void validateRequestContent(DropUnitEndpointRequest dropUnitRequest, String body) {
         if (dropUnitRequest != null) {
             for (String pattern : dropUnitRequest.getPatterns()) {
-                LOGGER.debug("validate pattern '{}' in body", pattern);
+                log.debug("validate pattern '{}' in body", pattern);
                 if (!body.contains(pattern)) {
                     throw new ValidationException("pattern: '" + pattern + "' not in body\n" + body);
                 }

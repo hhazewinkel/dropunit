@@ -1,0 +1,12 @@
+server:
+  port: 8080
+
+proxyUrl: http://127.0.0.1:9080
+
+logging:
+  level:
+    root: INFO
+    net.lisanza: DEBUG
+    org.springframework: INFO
+    org.springframework.web: DEBUG
+    org.springframework.web.filter.CommonsRequestLoggingFilter: DEBUG

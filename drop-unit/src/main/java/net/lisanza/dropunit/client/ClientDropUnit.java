@@ -7,20 +7,18 @@ import net.lisanza.dropunit.server.rest.dto.DropUnitRequestDto;
 import net.lisanza.dropunit.server.rest.dto.DropUnitRequestPatternsDto;
 import net.lisanza.dropunit.server.rest.dto.DropUnitResponseDto;
 import net.lisanza.dropunit.server.rest.dto.ReceivedRequestDto;
-import org.apache.commons.lang3.StringUtils;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 
 import javax.naming.CannotProceedException;
-import javax.ws.rs.HttpMethod;
-import javax.ws.rs.core.Response;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
 import static net.lisanza.dropunit.server.utils.FileUtils.readFromFile;
 import static net.lisanza.dropunit.server.utils.FileUtils.readListFromXml;
-import static org.hamcrest.CoreMatchers.is;
-import static org.junit.Assert.assertThat;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * This class is to be used for setting up the DropUnit simulator.
@@ -50,7 +48,7 @@ public class ClientDropUnit extends BaseDropUnitClient {
     // Getters & Setters
 
     /**
-     * Retrieves the internal Id of the dropunit with which one can collect data.
+     * Retrieves the internal id of the dropunit with which one can collect data.
      * @return The Id of the dropunit in the simulator.
      * @deprecated Just internal en no need to expose. Usage of the instantiated 'ClientDropUnit' is sufficient.
      */
@@ -81,7 +79,7 @@ public class ClientDropUnit extends BaseDropUnitClient {
      * @return The client-drop-unit.
      */
     public ClientDropUnit withGet(String uri) {
-        return withEndpoint(uri, HttpMethod.GET);
+        return withEndpoint(uri, HttpMethod.GET.name());
     }
 
     /**
@@ -91,7 +89,7 @@ public class ClientDropUnit extends BaseDropUnitClient {
      * @return The client-drop-unit.
      */
     public ClientDropUnit withPost(String uri) {
-        return withEndpoint(uri, HttpMethod.POST);
+        return withEndpoint(uri, HttpMethod.POST.name());
     }
 
     /**
@@ -101,7 +99,7 @@ public class ClientDropUnit extends BaseDropUnitClient {
      * @return The client-drop-unit.
      */
     public ClientDropUnit withPut(String uri) {
-        return withEndpoint(uri, HttpMethod.PUT);
+        return withEndpoint(uri, HttpMethod.PUT.name());
     }
 
     /**
@@ -111,7 +109,7 @@ public class ClientDropUnit extends BaseDropUnitClient {
      * @return The client-drop-unit.
      */
     public ClientDropUnit withDelete(String uri) {
-        return withEndpoint(uri, HttpMethod.DELETE);
+        return withEndpoint(uri, HttpMethod.DELETE.name());
     }
 
     /**
@@ -121,7 +119,7 @@ public class ClientDropUnit extends BaseDropUnitClient {
      * @return The client-drop-unit.
      */
     public ClientDropUnit withPatch(String uri) {
-        return withEndpoint(uri, HttpMethod.PATCH);
+        return withEndpoint(uri, HttpMethod.PATCH.name());
     }
     /**
      * Assign method for the dropunit with specific URL.
@@ -304,10 +302,10 @@ public class ClientDropUnit extends BaseDropUnitClient {
      * @return The client-drop-unit.
      * @throws CannotProceedException when the endpoint is not defined.
      */
-    public ClientDropUnit withResponse(Response.Status status, String contentType, String body)
+    public ClientDropUnit withResponse(HttpStatus status, String contentType, String body)
             throws CannotProceedException {
         checkDropUnitEndpoint();
-        this.dropUnitEndpointDto.setResponseCode(status.getStatusCode());
+        this.dropUnitEndpointDto.setResponseCode(status.value());
         this.responseDto = new DropUnitResponseDto();
         this.responseDto.setResponseContentType(contentType);
         this.responseDto.setResponseBody(body);
@@ -322,7 +320,7 @@ public class ClientDropUnit extends BaseDropUnitClient {
     public ClientDropUnit withResponseNoContent()
             throws CannotProceedException {
         checkDropUnitEndpoint();
-        this.dropUnitEndpointDto.setResponseCode(Response.Status.NO_CONTENT.getStatusCode());
+        this.dropUnitEndpointDto.setResponseCode(HttpStatus.NO_CONTENT.value());
         this.responseDto = null;
         return this;
     }
@@ -350,7 +348,7 @@ public class ClientDropUnit extends BaseDropUnitClient {
      */
     public ClientDropUnit withResponseOk(String contentType, String body)
             throws Exception {
-        return withResponse(Response.Status.OK, contentType, body);
+        return withResponse(HttpStatus.OK, contentType, body);
     }
 
     /**
@@ -374,7 +372,7 @@ public class ClientDropUnit extends BaseDropUnitClient {
      */
     public ClientDropUnit withResponseBadRequest(String contentType, String body)
             throws Exception {
-        return withResponse(Response.Status.BAD_REQUEST, contentType, body);
+        return withResponse(HttpStatus.BAD_REQUEST, contentType, body);
     }
 
     /**
@@ -398,7 +396,7 @@ public class ClientDropUnit extends BaseDropUnitClient {
      */
     public ClientDropUnit withResponseBadGateway(String contentType, String body)
             throws Exception {
-        return withResponse(Response.Status.GATEWAY_TIMEOUT, contentType, body);
+        return withResponse(HttpStatus.GATEWAY_TIMEOUT, contentType, body);
     }
 
     /**
@@ -484,7 +482,7 @@ public class ClientDropUnit extends BaseDropUnitClient {
      * @param count The expected number of requests
      */
     public void assertCountRecievedRequests(int count) {
-        assertThat("unexpected request count", executeRetrieveCount(id), is(count));
+        assertEquals(count, executeRetrieveCount(id));
     }
 
     /**
@@ -506,8 +504,7 @@ public class ClientDropUnit extends BaseDropUnitClient {
     public void assertReceivedFromPatterns(int number) {
         String requestBody = executeRetrieveReceived(id, number);
         for (String pattern : requestPatterns.getPatterns()) {
-            assertTrue("missing pattern ->> '" + pattern + "'",
-                    requestBody.contains(pattern));
+            assertTrue(requestBody.contains(pattern));
         }
     }
 
@@ -528,8 +525,7 @@ public class ClientDropUnit extends BaseDropUnitClient {
      * @param toMatch
      */
     public void assertReceived(int number, String toMatch) {
-        assertThat("unexpected amount of expected requests",
-                executeRetrieveReceived(id, number), is(toMatch));
+        assertEquals(toMatch, executeRetrieveReceived(id, number));
     }
 
     /**
@@ -538,8 +534,7 @@ public class ClientDropUnit extends BaseDropUnitClient {
      */
     public void assertNotFound(int expected) {
         ReceivedRequestDto[] notFound = executeRetrieveNotFound();
-        assertThat("unexpected amount of 'not-found' ->> " + StringUtils.join(notFound, ","),
-                notFound.length, is(expected));
+        assertEquals(expected, notFound.length);
     }
 
     // toString

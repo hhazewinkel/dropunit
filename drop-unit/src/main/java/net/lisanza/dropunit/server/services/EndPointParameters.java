@@ -34,24 +34,24 @@ public class EndPointParameters extends DropUnitParametersDto {
     }
 
     public EndPointParameterComparison doesMatch(LinkedHashMap<String, String> receivedParameters) {
-        if (isMatchAll() && getIncludedParameters().size() != receivedParameters.size()) {
+        if (isMatchAll() && getIncluded().size() != receivedParameters.size()) {
             return EndPointParameterComparison.MATCH_ALL_FAILED_SIZES_ARE_NOT_EQUAL;
         }
-        if (!isMatchAll() && (receivedParameters.size() < getIncludedParameters().size())) {
+        if (!isMatchAll() && (receivedParameters.size() < getIncluded().size())) {
             return EndPointParameterComparison.MATCH_FAILED_EXPECTED_MORE_THEN_RECEIVED;
         }
         for (String receivedParameterKey : receivedParameters.keySet()) {
-            if (getExcludedParameters().containsKey(receivedParameterKey)) {
+            if (getExcluded().containsKey(receivedParameterKey)) {
                 return EndPointParameterComparison.MATCH_FAILED_PARAMETER_WAS_EXCLUDED;
             }
         }
-        for (String key : getIncludedParameters().keySet()) {
+        for (String key : getIncluded().keySet()) {
             if (isMatchAll() && !receivedParameters.containsKey(key)) {
                 return EndPointParameterComparison.MATCH_FAILED_PARAMETER_WAS_EXPECTED;
             }
             if (isMatchValue() && receivedParameters.containsKey(key)) {
                 String receivedParameterValue = receivedParameters.get(key);
-                String includedParameterValue = getIncludedParameters().get(key);
+                String includedParameterValue = getIncluded().get(key);
                 if ((receivedParameterValue != null) && (includedParameterValue == null)) {
                     return EndPointParameterComparison.MATCH_FAILED_ON_VALUE_NULL;
                 }

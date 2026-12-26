@@ -1,7 +1,5 @@
 package net.lisanza.dropunit.client;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import net.lisanza.dropunit.server.rest.dto.DropUnitEndpointDto;
 import net.lisanza.dropunit.server.rest.dto.DropUnitRequestDto;
 import net.lisanza.dropunit.server.rest.dto.DropUnitRequestPatternsDto;
@@ -11,8 +9,10 @@ import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.StatusLine;
 import org.apache.http.util.EntityUtils;
+import org.springframework.http.MediaType;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
-import javax.ws.rs.core.MediaType;
 import java.io.IOException;
 
 import static net.lisanza.dropunit.server.rest.constants.RequestMappings.DROP_UNIT_SERVICE;
@@ -24,10 +24,10 @@ import static net.lisanza.dropunit.server.rest.constants.RequestMappings.URI_DEL
 import static net.lisanza.dropunit.server.rest.constants.RequestMappings.URI_DELIVERY_ENDPOINT_DROPID_RESPONSEBODY;
 import static net.lisanza.dropunit.server.rest.constants.RequestMappings.URI_GETALLNOTFOUNDS;
 import static net.lisanza.dropunit.server.rest.constants.RequestMappings.URI_RECIEVED_DROPID_NUMBER;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BaseDropUnitClient extends BaseHttpClient {
 
@@ -39,28 +39,25 @@ class BaseDropUnitClient extends BaseHttpClient {
     private static final String REQUEST_DELIVERY = "request-delivery";
     private static final String RESPONSE_DELIVERY = "response-delivery";
     private static final String DROP_DELETION = "drop-deletion";
-    
+
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     public String executeEndpointDelivery(DropUnitEndpointDto dropUnit) {
-        try {
+        return assertDoesNotThrow(() -> {
             HttpResponse response = invokeHttpPost(URI_DELIVERY_ENDPOINT, dropUnit);
             assertOkStatus(DROP_DELIVERY, response.getStatusLine());
             HttpEntity entity = response.getEntity();
             JsonNode obj = OBJECT_MAPPER.readTree(entity.getContent());
             assertResult(DROP_DELIVERY, obj);
             JsonNode idValue = obj.get("id");
-            assertNotNull("no id in response-body for drop-delivery", idValue);
+            assertNotNull(idValue, "no id in response-body for drop-delivery");
             EntityUtils.consume(entity);
-            return idValue.asText();
-        } catch (IOException e) {
-            fail("IO failure");
-        }
-        return null; // will never happen
+            return idValue.asString();
+        }, "IO failure");
     }
 
     public void executeRequestDelivery(String id, DropUnitRequestDto requestDto) {
-        try {
+        assertDoesNotThrow(() -> {
             if (requestDto != null) {
                 HttpResponse response = invokeHttpPut(URI_DELIVERY_ENDPOINT_DROPID_REQUESTBODY
                                 .replace("{dropId}", id),
@@ -72,13 +69,11 @@ class BaseDropUnitClient extends BaseHttpClient {
                 assertResult(REQUEST_DELIVERY, obj);
                 EntityUtils.consume(entity);
             }
-        } catch (IOException e) {
-            fail("IO failure");
-        }
+        }, "Failed to process response delivery for dropId: " + id);
     }
 
     public void executeRequestDelivery(String id, DropUnitRequestPatternsDto requestDto) {
-        try {
+        assertDoesNotThrow(() -> {
             if (requestDto != null) {
                 HttpResponse response = invokeHttpPost(URI_DELIVERY_ENDPOINT_DROPID_REQUESTBODY
                                 .replace("{dropId}", id),
@@ -89,13 +84,11 @@ class BaseDropUnitClient extends BaseHttpClient {
                 assertResult(REQUEST_DELIVERY, obj);
                 EntityUtils.consume(entity);
             }
-        } catch (IOException e) {
-            fail("IO failure");
-        }
+        }, "Failed to process request delivery for dropId: " + id);
     }
 
     public void executeResponseDelivery(String id, DropUnitResponseDto responseDto) {
-        try {
+        assertDoesNotThrow(() -> {
             if (responseDto != null) {
                 HttpResponse response = invokeHttpPut(URI_DELIVERY_ENDPOINT_DROPID_RESPONSEBODY
                                 .replace("{dropId}", id),
@@ -107,62 +100,51 @@ class BaseDropUnitClient extends BaseHttpClient {
                 assertResult(RESPONSE_DELIVERY, obj);
                 EntityUtils.consume(entity);
             }
-        } catch (IOException e) {
-            fail("IO failure: " + e.getMessage());
-        }
+        }, "Failed to process response delivery for dropId: " + id);
     }
 
     public int executeRetrieveCount(String dropId) {
-        try {
+        return assertDoesNotThrow(() -> {
             HttpResponse response = invokeHttpGet(URI_COUNT_DROPID
                     .replace("{dropId}", dropId));
-            assertEquals("incorrect response code", 200, response.getStatusLine().getStatusCode());
+            assertEquals(200, response.getStatusLine().getStatusCode());
             HttpEntity entity = response.getEntity();
             JsonNode obj = OBJECT_MAPPER.readTree(entity.getContent());
-            assertNotNull("no response-body for drop-delivery", obj);
+            assertNotNull(obj, "no response-body for drop-delivery");
             JsonNode countValue = obj.get("count");
-            assertNotNull("no count in response-body for drop-delivery", countValue);
+            assertNotNull(countValue, "no count in response-body for drop-delivery");
             EntityUtils.consume(entity);
             return countValue.asInt();
-        } catch (IOException e) {
-            fail("IO failure: " + e.getMessage());
-        }
-        return -1; // will never happen
+        }, "Failed to process count for dropId: " + dropId);
     }
 
     public String executeRetrieveReceived(String dropId, int number) {
-        try {
+        return assertDoesNotThrow(() -> {
             HttpResponse response = invokeHttpGet(URI_RECIEVED_DROPID_NUMBER
                     .replace("{dropId}", dropId)
                     .replace("{number}", number + ""));
-            assertEquals("incorrect response code", 200, response.getStatusLine().getStatusCode());
+            assertEquals(200, response.getStatusLine().getStatusCode());
             HttpEntity entity = response.getEntity();
             String responsebody = EntityUtils.toString(entity, "UTF-8");
             EntityUtils.consume(entity);
             return responsebody;
-        } catch (IOException e) {
-            fail("IO failure: " + e.getMessage());
-        }
-        return null; // will never happen
+        }, "Failed to receive endpoint for dropId: " + dropId);
     }
 
-    public ReceivedRequestDto[]  executeRetrieveNotFound() {
-        try {
+    public ReceivedRequestDto[] executeRetrieveNotFound() {
+        return assertDoesNotThrow(() -> {
             HttpResponse response = invokeHttpGet(URI_GETALLNOTFOUNDS);
             assertOkStatus("retrieve not found", response.getStatusLine());
             HttpEntity entity = response.getEntity();
             ReceivedRequestDto[] notFoundEndpoints = OBJECT_MAPPER.readValue(entity.getContent(), ReceivedRequestDto[].class);
-            assertNotNull("no response-body for drop-delivery", notFoundEndpoints);
+            assertNotNull(notFoundEndpoints, "no response-body for drop-delivery");
             EntityUtils.consume(entity);
             return notFoundEndpoints;
-        } catch (IOException e) {
-            fail("IO failure: " + e.getMessage());
-        }
-        return null; // will never happen
+        }, "Failed to retrieve not found endpoints");
     }
 
     public void executeEndpointDeletion(String id) {
-        try {
+        assertDoesNotThrow(() -> {
             HttpResponse response = invokeHttpDelete(URI_DELIVERY_ENDPOINT_DROPID
                     .replace("{dropId}", id));
             assertOkStatus(DROP_DELETION, response.getStatusLine());
@@ -170,9 +152,7 @@ class BaseDropUnitClient extends BaseHttpClient {
             JsonNode obj = OBJECT_MAPPER.readTree(response.getEntity().getContent());
             assertResult(DROP_DELETION, obj);
             EntityUtils.consume(entity);
-        } catch (IOException e) {
-            fail("IO failure: " + e.getMessage());
-        }
+        }, "Failed to delete endpoint for dropId: " + id);
     }
 
     public void executeEndpointDeletion()
@@ -187,21 +167,20 @@ class BaseDropUnitClient extends BaseHttpClient {
     private HttpResponse invokeHttpPost(String deliveryEndpoint, Object dropUnit)
             throws IOException {
         String bodyRequest = OBJECT_MAPPER.writeValueAsString(dropUnit);
-        return super.invokeHttpPost(deliveryEndpoint, MediaType.APPLICATION_JSON, bodyRequest);
+        return super.invokeHttpPost(deliveryEndpoint, MediaType.APPLICATION_JSON.toString(), bodyRequest);
     }
 
     // asserts
 
     private void assertResult(String message, JsonNode obj) {
-        assertNotNull("no response-body for " + message, obj);
+        assertNotNull(obj);
         JsonNode resultValue = obj.get("result");
-        assertNotNull("no result in response-body for " + message, resultValue);
-        assertTrue("failure for " + message,
-                ("OK".equals(resultValue.textValue())
-                || "deleted".equals(resultValue.textValue())));
+        assertNotNull(resultValue);
+        assertTrue("OK".equals(resultValue.stringValue())
+                        || "deleted".equals(resultValue.stringValue()));
     }
 
     private void assertOkStatus(String message, StatusLine status) {
-        assertEquals("incorrect response code in " + message, 200, status.getStatusCode());
+        assertEquals(200, status.getStatusCode());
     }
 }

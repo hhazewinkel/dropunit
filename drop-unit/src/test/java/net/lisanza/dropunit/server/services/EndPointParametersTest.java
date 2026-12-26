@@ -1,13 +1,13 @@
 package net.lisanza.dropunit.server.services;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import static net.lisanza.dropunit.server.services.EndPointParameters.EndPointParameterComparison.MATCH_ALL_FAILED_SIZES_ARE_NOT_EQUAL;
 import static net.lisanza.dropunit.server.services.EndPointParameters.EndPointParameterComparison.MATCH_FAILED_EXPECTED_MORE_THEN_RECEIVED;
 import static net.lisanza.dropunit.server.services.EndPointParameters.EndPointParameterComparison.MATCH_FAILED_ON_VALUE;
 import static net.lisanza.dropunit.server.services.EndPointParameters.EndPointParameterComparison.MATCH_FAILED_PARAMETER_WAS_EXCLUDED;
 import static net.lisanza.dropunit.server.services.EndPointParameters.EndPointParameterComparison.MATCH_OK;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class EndPointParametersTest {
 

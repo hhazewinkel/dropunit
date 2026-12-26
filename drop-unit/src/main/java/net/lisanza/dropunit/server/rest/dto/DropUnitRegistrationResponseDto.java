@@ -1,7 +1,11 @@
 package net.lisanza.dropunit.server.rest.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Getter;
+import lombok.Setter;
 
+@Getter
+@Setter
 public class DropUnitRegistrationResponseDto {
 
     @JsonProperty("id")
@@ -13,34 +17,14 @@ public class DropUnitRegistrationResponseDto {
     @JsonProperty("count")
     private int count;
 
-    public String getId() {
-        return id;
-    }
-
-    public void setId(String id) {
-        this.id = id;
-    }
-
     public DropUnitRegistrationResponseDto withId(String id) {
         this.id = id;
         return this;
     }
 
-    public String getResult() {
-        return result;
-    }
-
-    public void setResult(String result) {
-        this.result = result;
-    }
-
     public DropUnitRegistrationResponseDto withResult(String result) {
         this.result = result;
         return this;
-    }
-
-    public int getCount() {
-        return count;
     }
 
     public DropUnitRegistrationResponseDto withCount(int count) {

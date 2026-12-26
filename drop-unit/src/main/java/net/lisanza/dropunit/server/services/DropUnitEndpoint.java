@@ -1,5 +1,7 @@
 package net.lisanza.dropunit.server.services;
 
+import lombok.Getter;
+import lombok.Setter;
 import net.lisanza.dropunit.server.rest.dto.DropUnitHeaderDto;
 import net.lisanza.dropunit.server.rest.dto.DropUnitParametersDto;
 import net.lisanza.dropunit.server.services.data.ReceivedRequest;
@@ -10,9 +12,10 @@ import java.util.Hashtable;
 import java.util.List;
 import java.util.Map;
 
-import static org.apache.commons.lang3.StringUtils.isEmpty;
 import static org.apache.commons.lang3.StringUtils.isNotEmpty;
 
+@Getter
+@Setter
 public class DropUnitEndpoint implements Comparable<DropUnitEndpoint> {
 
     private String id;
@@ -35,82 +38,9 @@ public class DropUnitEndpoint implements Comparable<DropUnitEndpoint> {
 
     private List<ReceivedRequest> receivedList = new ArrayList<>();
 
-    // getters and setters
-
-    public String getId() {
-        return id;
-    }
-
-    public void setId(String id) {
-        this.id = id;
-    }
-
-    public String getUrl() {
-        return url;
-    }
-
-    public void setUrl(String url) {
-        this.url = url;
-    }
-
-    public String getMethod() {
-        return method;
-    }
-
-    public void setMethod(String method) {
-        this.method = method;
-    }
-
-    public EndPointParameters getParameters() {
-        return parameters;
-    }
-
-    public void setParameters(EndPointParameters parameters) {
-        this.parameters = parameters;
-    }
-
-    public Map<String, String> getHeaders() {
-        return headers;
-    }
-
-    public void setHeaders(Map<String, String> headers) {
-        this.headers = headers;
-    }
-
-    public int getDelay() {
-        return delay;
-    }
-
-    public void setDelay(int delay) {
-        this.delay = delay;
-    }
-
-    public void setCount(int count) {
-        this.count = count;
-    }
-
+    // getters and se
     public void incr() {
         count++;
-    }
-
-    public int getCount() {
-        return count;
-    }
-
-    public DropUnitEndpointRequest getRequest() {
-        return request;
-    }
-
-    public void setRequest(DropUnitEndpointRequest request) {
-        this.request = request;
-    }
-
-    public DropUnitEndpointResponse getResponse() {
-        return response;
-    }
-
-    public void setResponse(DropUnitEndpointResponse response) {
-        this.response = response;
     }
 
     public int getReceivedSize() {
@@ -137,7 +67,7 @@ public class DropUnitEndpoint implements Comparable<DropUnitEndpoint> {
     }
 
     public DropUnitEndpoint withUrl(String url) {
-        if (!isEmpty(url)) {
+        if (isNotEmpty(url)) {
             int q = url.lastIndexOf('?');
             if (q != -1) {
                 this.url = url.substring(0, q);
@@ -164,11 +94,11 @@ public class DropUnitEndpoint implements Comparable<DropUnitEndpoint> {
         if (dto != null) {
             parameters.setMatchAll(dto.isMatchAll());
             parameters.setMatchValue(dto.isMatchValue());
-            for (String key : dto.getIncludedParameters().keySet()) {
-                parameters.withParameter(key, dto.getIncludedParameters().get(key));
+            for (String key : dto.getIncluded().keySet()) {
+                parameters.withParameter(key, dto.getIncluded().get(key));
             }
-            for (String key : dto.getExcludedParameters().keySet()) {
-                parameters.withoutParameter(key, dto.getExcludedParameters().get(key));
+            for (String key : dto.getExcluded().keySet()) {
+                parameters.withoutParameter(key, dto.getExcluded().get(key));
             }
         }
         return this;

@@ -1,26 +1,27 @@
-package net.lisanza.dropunit.server.config.yml;
+package net.lisanza.dropunit.server.config;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Getter;
+import lombok.Setter;
 import net.lisanza.dropunit.server.rest.dto.DropUnitParametersDto;
 import net.lisanza.dropunit.server.services.DropUnitEndpointRequest;
 
-import javax.validation.constraints.NotNull;
 import java.util.Map;
 
 import static org.apache.commons.lang3.StringUtils.isEmpty;
 
+@Getter
+@Setter
 public class EndpointDocument {
 
     /**
      * The URL path for which this endpoint.
      */
-    @NotNull
     private String path;
 
     /**
      * The HTTP method to which this endpoint will react.
      */
-    @NotNull
     private String method;
 
     /**
@@ -56,102 +57,12 @@ public class EndpointDocument {
     /**
      * The content-type with which this endpoint will react in the response.
      */
-    @NotNull
     private String responseContentType;
 
     /**
      * The response body with which this endpoint will react.
      */
-    @NotNull
     private String responseBodyFileName;
-
-    @JsonProperty
-    public String getPath() {
-        return path;
-    }
-
-    @JsonProperty
-    public void setPath(String path) {
-        this.path = path;
-    }
-
-    @JsonProperty
-    public String getMethod() {
-        return method;
-    }
-
-    @JsonProperty
-    public void setMethod(String method) {
-        this.method = method;
-    }
-
-    @JsonProperty
-    public DropUnitParametersDto getParameters() {
-        return parameters;
-    }
-
-    public void setParameters(DropUnitParametersDto parameters) {
-        this.parameters = parameters;
-    }
-
-    @JsonProperty
-    public Map<String, String> getHeaders() {
-        return headers;
-    }
-
-    @JsonProperty
-    public void setHeaders(Map<String, String> headers) {
-        this.headers = headers;
-    }
-
-    @JsonProperty
-    public int getDelay() {
-        return delay;
-    }
-
-    @JsonProperty
-    public void setDelay(int delay) {
-        this.delay = delay;
-    }
-
-    @JsonProperty
-    public DropUnitEndpointRequest getRequest() {
-        return request;
-    }
-
-    @JsonProperty
-    public void setRequest(DropUnitEndpointRequest request) {
-        this.request = request;
-    }
-    @JsonProperty
-    public int getResponseCode() {
-        return responseCode;
-    }
-
-    @JsonProperty
-    public void setResponseCode(int responseCode) {
-        this.responseCode = responseCode;
-    }
-
-    @JsonProperty
-    public Map<String, String> getResponseHeaders() {
-        return responseHeaders;
-    }
-
-    @JsonProperty
-    public void setResponseHeaders(Map<String, String> responseHeaders) {
-        this.responseHeaders = responseHeaders;
-    }
-
-    @JsonProperty
-    public String getResponseContentType() {
-        return responseContentType;
-    }
-
-    @JsonProperty
-    public void setResponseContentType(String responseContentType) {
-        this.responseContentType = responseContentType;
-    }
 
     @JsonProperty
     public String getResponseBodyFileName() {

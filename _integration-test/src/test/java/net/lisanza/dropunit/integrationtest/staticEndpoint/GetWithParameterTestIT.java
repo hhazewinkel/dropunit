@@ -4,12 +4,12 @@ import net.lisanza.dropunit.client.ClientDropUnit;
 import net.lisanza.dropunit.integrationtest.BaseRequest;
 import org.apache.http.HttpResponse;
 import org.apache.http.util.EntityUtils;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import static org.hamcrest.CoreMatchers.containsString;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertThat;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class GetWithParameterTestIT extends BaseRequest {
 
@@ -19,10 +19,11 @@ public class GetWithParameterTestIT extends BaseRequest {
         ClientDropUnit dropUnit = new ClientDropUnit(DROP_UNIT_HOST).cleanup();
 
         // invoke message on engine-under-test to use dropunit endpoint
-        HttpResponse response = httpClient.invokeHttpGet("static/path/and/parameters/test1");
+        final String url = "static/path/and/parameters/test1";
+        HttpResponse response = httpClient.invokeHttpGet(url);
 
         // assert message from engine-under-test
-        assertEquals(200, response.getStatusLine().getStatusCode());
+        assertEquals(200, response.getStatusLine().getStatusCode(), url);
         String body = EntityUtils.toString(response.getEntity(), "UTF-8");
         assertNotNull(body);
         assertThat(body, containsString("<?xml version=\"1.0\" encoding=\"UTF-8\"?>"));
@@ -39,10 +40,11 @@ public class GetWithParameterTestIT extends BaseRequest {
         ClientDropUnit dropUnit = new ClientDropUnit(DROP_UNIT_HOST).cleanup();
 
         // invoke message on engine-under-test to use dropunit endpoint
-        HttpResponse response = httpClient.invokeHttpGet("static/path/and/parameters/test2?key=value");
+        final String url = "static/path/and/parameters/test2?key=value";
+        HttpResponse response = httpClient.invokeHttpGet(url);
 
         // assert message from engine-under-test
-        assertEquals(200, response.getStatusLine().getStatusCode());
+        assertEquals(200, response.getStatusLine().getStatusCode(), url);
         String body = EntityUtils.toString(response.getEntity(), "UTF-8");
         assertNotNull(body);
         assertThat(body, containsString("<?xml version=\"1.0\" encoding=\"UTF-8\"?>"));
@@ -59,10 +61,11 @@ public class GetWithParameterTestIT extends BaseRequest {
         ClientDropUnit dropUnit = new ClientDropUnit(DROP_UNIT_HOST).cleanup();
 
         // invoke message on engine-under-test to use dropunit endpoint
-        HttpResponse response = httpClient.invokeHttpGet("static/path/and/parameters/test3?foo=bar");
+        final String url = "static/path/and/parameters/test3?foo=bar";
+        HttpResponse response = httpClient.invokeHttpGet(url);
 
         // assert message from engine-under-test
-        assertEquals(200, response.getStatusLine().getStatusCode());
+        assertEquals(200, response.getStatusLine().getStatusCode(), url);
         String body = EntityUtils.toString(response.getEntity(), "UTF-8");
         assertNotNull(body);
         assertThat(body, containsString("<?xml version=\"1.0\" encoding=\"UTF-8\"?>"));
@@ -79,14 +82,15 @@ public class GetWithParameterTestIT extends BaseRequest {
         ClientDropUnit dropUnit = new ClientDropUnit(DROP_UNIT_HOST).cleanup();
 
         // invoke message on engine-under-test to use dropunit endpoint
-        HttpResponse response = httpClient.invokeHttpGet("static/path/and/parameters/test3?key=bar");
+        final String url = "static/path/and/parameters/test3?key=bar";
+        HttpResponse response = httpClient.invokeHttpGet(url);
 
         // assert message from engine-under-test
-        assertEquals(404, response.getStatusLine().getStatusCode());
+        assertEquals(404, response.getStatusLine().getStatusCode(), url);
         String body = EntityUtils.toString(response.getEntity(), "UTF-8");
         assertNotNull(body);
         assertThat(body, containsString("response: 404 Not Found >> exception"));
-        assertThat(body, containsString(" \"missing registration: /static/path/and/parameters/test3\""));
+        assertThat(body, containsString("missing registration: /static/path/and/parameters/test3"));
 
         dropUnit.assertNotFound(1);
     }

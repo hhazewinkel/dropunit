@@ -1,12 +1,18 @@
 package net.lisanza.dropunit.server.services;
 
+import jakarta.validation.ValidationException;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 import net.lisanza.dropunit.server.services.data.ReceivedRequest;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import net.lisanza.dropunit.server.services.exceptions.DropUnitBadRequest;
+import net.lisanza.dropunit.server.services.exceptions.DropUnitNotFound;
+import net.lisanza.dropunit.server.services.registrations.DynamicEndpointRegistrations;
+import net.lisanza.dropunit.server.services.registrations.EndpointRegistrationList;
+import net.lisanza.dropunit.server.services.registrations.NotFoundEndpointRegistrations;
+import net.lisanza.dropunit.server.services.registrations.StaticEndpointRegistrations;
+import org.springframework.stereotype.Service;
 
-import javax.validation.ValidationException;
-import javax.ws.rs.BadRequestException;
-import javax.ws.rs.NotFoundException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -14,15 +20,21 @@ import java.util.List;
 
 import static org.apache.commons.lang3.StringUtils.isEmpty;
 
+@Slf4j
+@Service
 public class EndpointLookupService {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(EndpointLookupService.class);
-
-    private EndpointRegistrationService registrationService;
+    private final StaticEndpointRegistrations staticEndpointRegistrations;
+    private final DynamicEndpointRegistrations dynamicEndpointRegistrations;
+    private final NotFoundEndpointRegistrations notFoundEndpointRegistrations;
     private final EndpointValidator validator = new EndpointValidator();
 
-    public EndpointLookupService(EndpointRegistrationService registrationService) {
-        this.registrationService = registrationService;
+    public EndpointLookupService(final StaticEndpointRegistrations staticEndpointRegistrations,
+                                 final DynamicEndpointRegistrations dynamicEndpointRegistrations,
+                                 final NotFoundEndpointRegistrations notFoundEndpointRegistrations) {
+        this.staticEndpointRegistrations = staticEndpointRegistrations;
+        this.dynamicEndpointRegistrations = dynamicEndpointRegistrations;
+        this.notFoundEndpointRegistrations = notFoundEndpointRegistrations;
     }
 
     public DropUnitEndpoint lookupEndpoint(ReceivedRequest receivedRequest) {
@@ -33,92 +45,125 @@ public class EndpointLookupService {
                 validator.validate(endpoint, receivedRequest);
                 // request received
                 endpoint.addReceived(receivedRequest);
-                LOGGER.debug(endpoint.requestInfoString());
+                log.debug(endpoint.requestInfoString());
                 // Response build up
                 return endpoint;
             } catch (ValidationException e) {
-                LOGGER.debug("{}\n{}\n{}", e.getMessage(),
+                log.debug("{}\n{}\n{}", e.getMessage(),
                         endpoint.requestInfoString(),
                         receivedRequest.getBody());
             }
         }
-        LOGGER.warn("missing registration: {}", receivedRequest);
-        registrationService.registerNotFound(receivedRequest);
-        throw new NotFoundException("missing registration: " + receivedRequest.getUrl());
+        log.warn("missing registration: {}", receivedRequest);
+        notFoundEndpointRegistrations.add(receivedRequest);
+        throw new DropUnitNotFound("missing registration: " + receivedRequest.getUrl());
     }
 
     private void checkReceivedEndpoint(ReceivedRequest receivedRequest) {
         if (receivedRequest == null) {
-            LOGGER.warn("'receivedRequest' is missing!");
-            throw new BadRequestException("'receivedRequest' is missing!");
+            log.warn("'receivedRequest' is missing!");
+            throw new DropUnitBadRequest("'receivedRequest' is missing!");
         }
         if (isEmpty(receivedRequest.getUrl())) {
-            LOGGER.warn("'url' is missing!");
-            throw new BadRequestException("'url' is missing!");
+            log.warn("'url' is missing!");
+            throw new DropUnitBadRequest("'url' is missing!");
         }
         if (isEmpty(receivedRequest.getMethod())) {
-            LOGGER.warn("'method' is missing!");
-            throw new BadRequestException("'method' is missing!");
+            log.warn("'method' is missing!");
+            throw new DropUnitBadRequest("'method' is missing!");
         }
     }
 
     public List<DropUnitEndpoint> lookupEndpoints(String url, String method) {
         List<DropUnitEndpoint> dynamicRegistrations = findByUrlAndMethod(url, method,
-                registrationService.getDynamicRegistrations());
+                dynamicEndpointRegistrations.getRegistrations());
         Collections.sort(dynamicRegistrations);
         if (0 < dynamicRegistrations.size()) {
-            LOGGER.info("found {} dynamic registrations", dynamicRegistrations.size());
+            log.info("found {} dynamic registrations", dynamicRegistrations.size());
             return dynamicRegistrations;
         }
         List<DropUnitEndpoint> staticRegistrations = findByUrlAndMethod(url, method,
-                registrationService.getStaticRegistrations());
+                staticEndpointRegistrations.getRegistrations());
         Collections.sort(staticRegistrations);
-        LOGGER.info("found {} static registrations", staticRegistrations.size());
+        log.info("found {} static registrations", staticRegistrations.size());
         return staticRegistrations;
     }
 
-    public List<DropUnitEndpoint> findByUrlAndMethod(String url, String method, Collection<DropUnitEndpoint> endpoints) {
+    public List<DropUnitEndpoint> findByUrlAndMethod(String url, String method, EndpointRegistrationList endpoints) {
         List<DropUnitEndpoint> subListByMethod = findByMethod(method, endpoints);
-        LOGGER.info("findByUrlAndMethod (by method): {}", subListByMethod.size());
+        log.info("findByUrlAndMethod (by method): {}", subListByMethod.size());
         List<DropUnitEndpoint> subList = findByUrl(url, subListByMethod);
-        LOGGER.info("findByUrlAndMethod: {}", subList.size());
+        log.info("findByUrlAndMethod: {}", subList.size());
         return subList;
     }
 
     public List<DropUnitEndpoint> findByMethod(String method, Collection<DropUnitEndpoint> endpoints) {
         List<DropUnitEndpoint> subList = new ArrayList<>();
         for (DropUnitEndpoint endpoint : endpoints) {
-            LOGGER.debug("findByMethod({}) <> {} (url: {})", method, endpoint.getMethod(), endpoint.getUrl());
+            log.debug("findByMethod({}) <> {} (url: {})", method, endpoint.getMethod(), endpoint.getUrl());
             if (matchesMethod(method, endpoint.getMethod())) {
                 subList.add(endpoint);
             }
         }
-        LOGGER.info("findByMethod: {}", subList.size());
+        log.info("findByMethod: {}", subList.size());
         return subList;
     }
 
     public List<DropUnitEndpoint> findByUrl(String url, Collection<DropUnitEndpoint> endpoints) {
         List<DropUnitEndpoint> subList = new ArrayList<>();
         for (DropUnitEndpoint endpoint : endpoints) {
-            LOGGER.debug("findByUrl({}) <> {}", url, endpoint.getUrl());
-            if (matchesUrl(url, endpoint.getUrl())) {
+            log.debug("findByUrl({}) <> {}", url, endpoint.getUrl());
+            if (matchesUrl(url, endpoint)) {
                 subList.add(endpoint);
             }
         }
-        LOGGER.info("findByUrl: {}", subList.size());
+        log.info("findByUrl: {}", subList.size());
         return subList;
     }
 
-    private boolean matchesUrl(String requestUrl, String endpointUrl) {
-        if (endpointUrl.endsWith("?")) {
-            LOGGER.debug("endpoint ends with ? and {} starts with {} ({})", endpointUrl, requestUrl, endpointUrl.startsWith(requestUrl));
-            return requestUrl.startsWith(endpointUrl);
+    private boolean matchesUrl(String requestUrl, DropUnitEndpoint endpointUrl) {
+        return matchesUrl(new DropUnitUrl(requestUrl), endpointUrl);
+    }
+
+    private boolean matchesUrl(DropUnitUrl requestUrl, DropUnitEndpoint endpointUrl) {
+       if (requestUrl.getPath().equals(endpointUrl.getUrl())) {
+            log.debug("endpoint full {} equals {} ", requestUrl, endpointUrl.getUrl());
+            return true;
         }
-        LOGGER.debug("endpoint full {} equals {} ({})", endpointUrl, requestUrl, endpointUrl.equals(requestUrl));
-        return requestUrl.equals(endpointUrl);
+        return false;
     }
 
     private boolean matchesMethod(String method, String endpointMethod) {
         return method.equals(endpointMethod);
+    }
+
+    @Getter
+    @Setter
+    private static class DropUnitUrl {
+        private String url;
+        private final String path;
+        private final String query;
+        private final boolean hasQuerySign;
+
+        public DropUnitUrl(final String url) {
+            this.url = url;
+            if (url.contains("?")) {
+                path = url.substring(0, url.indexOf('?'));
+                query = url.substring(url.indexOf('?') + 1);
+                hasQuerySign = true;
+            } else {
+                path = url;
+                query = "";
+                hasQuerySign = false;
+            }
+        }
+
+        public String toString() {
+            return url;
+        }
+
+        protected boolean hasQuerySign() {
+            return hasQuerySign;
+        }
     }
 }
