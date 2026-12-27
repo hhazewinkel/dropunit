@@ -1,5 +1,8 @@
 package net.lisanza.dropunit.server.services;
 
+import net.lisanza.dropunit.server.services.registrations.DynamicEndpointRegistrations;
+import net.lisanza.dropunit.server.services.registrations.NotFoundEndpointRegistrations;
+import net.lisanza.dropunit.server.services.registrations.StaticEndpointRegistrations;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -9,26 +12,33 @@ import static org.junit.Assert.assertNull;
 
 public class DropUnitRegistrationServiceTest {
 
+    StaticEndpointRegistrations staticRegistrations;
+    DynamicEndpointRegistrations dynamicRegistrations;
+    NotFoundEndpointRegistrations notFoundRegistrations;
     EndpointRegistrationService subject;
 
     @Before
     public void setUp() throws Exception {
-        subject = new EndpointRegistrationService();
+        staticRegistrations = new StaticEndpointRegistrations();
+        dynamicRegistrations = new DynamicEndpointRegistrations();
+        notFoundRegistrations = new NotFoundEndpointRegistrations();
+        subject = new EndpointRegistrationService(staticRegistrations, dynamicRegistrations, notFoundRegistrations);
     }
 
     @Test
     public void shouldRegisterStaticAndDropAll() {
-        subject.registerStatic(new DropUnitEndpoint()
+        staticRegistrations.registerStatic(new DropUnitEndpoint()
                 .withUrl("/foo")
                 .withResponse(new DropUnitEndpointResponse()
                         .withCode(200)
                         .withBody("")));
-        assertNotNull(subject.getStaticRegistrations());
-        assertEquals(1, subject.getStaticRegistrations().size());
-        assertEquals(0, subject.getDynamicRegistrations().size());
+        assertNotNull(staticRegistrations.getRegistrations());
+        assertNotNull(dynamicRegistrations.getRegistrations());
+        assertEquals(1, staticRegistrations.getRegistrations().size());
+        assertEquals(0, dynamicRegistrations.getRegistrations().size());
         assertNotNull(subject.dropAll());
-        assertEquals(1, subject.getStaticRegistrations().size());
-        assertEquals(0, subject.getDynamicRegistrations().size());
+        assertEquals(1, staticRegistrations.getRegistrations().size());
+        assertEquals(0, dynamicRegistrations.getRegistrations().size());
     }
 
     @Test
@@ -38,27 +48,29 @@ public class DropUnitRegistrationServiceTest {
                 .withResponse(new DropUnitEndpointResponse()
                         .withCode(200)
                         .withBody("")));
-        assertNotNull(subject.getStaticRegistrations());
-        assertEquals(0, subject.getStaticRegistrations().size());
-        assertEquals(1, subject.getDynamicRegistrations().size());
+        assertNotNull(staticRegistrations.getRegistrations());
+        assertNotNull(dynamicRegistrations.getRegistrations());
+        assertEquals(0, staticRegistrations.getRegistrations().size());
+        assertEquals(1, dynamicRegistrations.getRegistrations().size());
         assertNotNull(subject.dropAll());
-        assertEquals(0, subject.getStaticRegistrations().size());
-        assertEquals(0, subject.getDynamicRegistrations().size());
+        assertEquals(0, staticRegistrations.getRegistrations().size());
+        assertEquals(0, dynamicRegistrations.getRegistrations().size());
     }
 
     @Test
     public void shouldRegisterStaticAndDeregister() {
-        String id = subject.registerStatic(new DropUnitEndpoint()
+        String id = staticRegistrations.registerStatic(new DropUnitEndpoint()
                 .withUrl("/foo")
                 .withResponse(new DropUnitEndpointResponse()
                         .withCode(200)
                         .withBody("")));
-        assertNotNull(subject.getStaticRegistrations());
-        assertEquals(1, subject.getStaticRegistrations().size());
-        assertEquals(0, subject.getDynamicRegistrations().size());
+        assertNotNull(staticRegistrations.getRegistrations());
+        assertNotNull(dynamicRegistrations.getRegistrations());
+        assertEquals(1, staticRegistrations.getRegistrations().size());
+        assertEquals(0, dynamicRegistrations.getRegistrations().size());
         assertNull(subject.deregister(id));
-        assertEquals(1, subject.getStaticRegistrations().size());
-        assertEquals(0, subject.getDynamicRegistrations().size());
+        assertEquals(1, staticRegistrations.getRegistrations().size());
+        assertEquals(0, dynamicRegistrations.getRegistrations().size());
     }
 
     @Test
@@ -68,11 +80,12 @@ public class DropUnitRegistrationServiceTest {
                 .withResponse(new DropUnitEndpointResponse()
                         .withCode(200)
                         .withBody("")));
-        assertNotNull(subject.getStaticRegistrations());
-        assertEquals(0, subject.getStaticRegistrations().size());
-        assertEquals(1, subject.getDynamicRegistrations().size());
+        assertNotNull(staticRegistrations.getRegistrations());
+        assertNotNull(dynamicRegistrations.getRegistrations());
+        assertEquals(0, staticRegistrations.getRegistrations().size());
+        assertEquals(1, dynamicRegistrations.getRegistrations().size());
         assertNotNull(subject.deregister(id));
-        assertEquals(0, subject.getStaticRegistrations().size());
-        assertEquals(0, subject.getDynamicRegistrations().size());
+        assertEquals(0, staticRegistrations.getRegistrations().size());
+        assertEquals(0, dynamicRegistrations.getRegistrations().size());
     }
 }

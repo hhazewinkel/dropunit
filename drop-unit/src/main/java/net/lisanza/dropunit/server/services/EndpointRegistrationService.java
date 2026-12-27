@@ -1,76 +1,75 @@
 package net.lisanza.dropunit.server.services;
 
 import net.lisanza.dropunit.server.services.data.ReceivedRequest;
+import net.lisanza.dropunit.server.services.registrations.DynamicEndpointRegistrations;
+import net.lisanza.dropunit.server.services.registrations.NotFoundEndpointRegistrations;
+import net.lisanza.dropunit.server.services.registrations.StaticEndpointRegistrations;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.ws.rs.BadRequestException;
-import java.util.ArrayList;
 import java.util.Collection;
-import java.util.List;
 import java.util.UUID;
 
 public class EndpointRegistrationService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(EndpointRegistrationService.class);
 
-    private EndpointRegistrations dynamicRegistrations = new EndpointRegistrations();
-    private EndpointRegistrations staticRegistrations = new EndpointRegistrations();
-    private List<ReceivedRequest> notFound = new ArrayList<>();
+    private final StaticEndpointRegistrations staticEndpointRegistrations;
+    private final DynamicEndpointRegistrations dynamicEndpointRegistrations;
+    private final NotFoundEndpointRegistrations notFoundEndpointRegistrations;
+
+    public EndpointRegistrationService(final StaticEndpointRegistrations staticEndpointRegistrations,
+                                       final DynamicEndpointRegistrations dynamicEndpointRegistrations,
+                                       final NotFoundEndpointRegistrations notFoundEndpointRegistrations) {
+        this.staticEndpointRegistrations = staticEndpointRegistrations;
+        this.dynamicEndpointRegistrations = dynamicEndpointRegistrations;
+        this.notFoundEndpointRegistrations = notFoundEndpointRegistrations;
+    }
 
     // getAll
 
-    public Collection<DropUnitEndpoint> getStaticRegistrations() {
-        return staticRegistrations;
+    public Collection<DropUnitEndpoint> getDynamicEndpointRegistrations() {
+        return dynamicEndpointRegistrations.getRegistrations();
     }
 
-    public Collection<DropUnitEndpoint> getDynamicRegistrations() {
-        return dynamicRegistrations;
+    public Collection<DropUnitEndpoint> getStaticEndpointRegistrations() {
+        return staticEndpointRegistrations.getRegistrations();
     }
 
     public Collection<ReceivedRequest> getAllNotFound() {
-        return notFound;
+        return notFoundEndpointRegistrations.getRegistrations();
     }
 
     public String dropAll() {
         StringBuilder stringBuilder = new StringBuilder();
         infoLoadedEndpoints(stringBuilder.append("endpoints: "));
-        dynamicRegistrations.clear();
-        notFound.clear();
+        dynamicEndpointRegistrations.getRegistrations().clear();
+        notFoundEndpointRegistrations.getRegistrations().clear();
         infoLoadedEndpoints(stringBuilder.append(" -> after: "));
         return stringBuilder.toString();
     }
 
-    public String registerStatic(DropUnitEndpoint endpoint) {
-        LOGGER.debug("default before {}", staticRegistrations.size());
-        String dropId = UUID.randomUUID().toString();
-        endpoint.setId(dropId);
-        LOGGER.debug("register default {} - {}", dropId, endpoint);
-        staticRegistrations.add(endpoint);
-        LOGGER.debug("defaults after {}", staticRegistrations.size());
-        return dropId;
-    }
-
     public String registerDynamic(DropUnitEndpoint endpoint) {
-        LOGGER.debug("registrations before {}", dynamicRegistrations.size());
+        LOGGER.debug("registrations before {}", dynamicEndpointRegistrations.getRegistrations().size());
         String dropId = UUID.randomUUID().toString();
         endpoint.setId(dropId);
         LOGGER.debug("register {} - {}", dropId, endpoint);
-        dynamicRegistrations.add(endpoint);
-        LOGGER.debug("registrations after {}", dynamicRegistrations.size());
+        dynamicEndpointRegistrations.getRegistrations().add(endpoint);
+        LOGGER.debug("registrations after {}", dynamicEndpointRegistrations.getRegistrations().size());
         return dropId;
     }
 
     public DropUnitEndpoint deregister(String dropId) {
-        LOGGER.debug("registrations before {}", dynamicRegistrations.size());
-        for (DropUnitEndpoint registration: dynamicRegistrations) {
+        LOGGER.debug("registrations before {}", dynamicEndpointRegistrations.getRegistrations().size());
+        for (DropUnitEndpoint registration: dynamicEndpointRegistrations.getRegistrations()) {
             if ((registration.getId() != null) && (registration.getId().equals(dropId))) {
-                dynamicRegistrations.remove(registration);
-                LOGGER.debug("registrations after {}", dynamicRegistrations.size());
+                dynamicEndpointRegistrations.getRegistrations().remove(registration);
+                LOGGER.debug("registrations after {}", dynamicEndpointRegistrations.getRegistrations().size());
                 return registration;
             }
         }
-        LOGGER.debug("registrations after {}", dynamicRegistrations.size());
+        LOGGER.debug("registrations after {}", dynamicEndpointRegistrations.getRegistrations().size());
         return null;
     }
 
@@ -97,7 +96,7 @@ public class EndpointRegistrationService {
     }
 
     public DropUnitEndpoint lookupEndpoint(String dropId) {
-        return dynamicRegistrations.findById(dropId);
+        return dynamicEndpointRegistrations.getRegistrations().findById(dropId);
     }
 
     public void registerNotFound(ReceivedRequest notFoundRequest) {
@@ -105,15 +104,15 @@ public class EndpointRegistrationService {
             LOGGER.warn("'request' is missing!");
             throw new BadRequestException("'request' is missing!");
         }
-        notFound.add(notFoundRequest);
+        notFoundEndpointRegistrations.add(notFoundRequest);
     }
 
     // Utils
 
     public StringBuilder infoLoadedEndpoints(StringBuilder stringBuilder) {
-        stringBuilder.append("staticRegistrations ").append(staticRegistrations.size())
-                .append(" dynamicRegistrations ").append(dynamicRegistrations.size())
-                .append(" not found ").append(notFound.size());
+        stringBuilder.append("staticRegistrations ").append(dynamicEndpointRegistrations.getRegistrations().size())
+                .append(" dynamicRegistrations ").append(staticEndpointRegistrations.getRegistrations().size())
+                .append(" not found ").append(notFoundEndpointRegistrations.getRegistrations().size());
         return stringBuilder;
     }
 }

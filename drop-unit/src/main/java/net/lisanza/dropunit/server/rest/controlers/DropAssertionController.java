@@ -57,7 +57,7 @@ public class DropAssertionController {
     public Collection<DropUnitEndpoint> getAllDrop() {
         try {
             LOGGER.debug("Called getAllDrop");
-            return dropUnitService.getDynamicRegistrations();
+            return dropUnitService.getStaticEndpointRegistrations();
         } catch (Exception e) {
             LOGGER.warn("Failure generating response getAllDrop", e);
         }

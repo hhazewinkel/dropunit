@@ -1,9 +1,9 @@
 package net.lisanza.dropunit.simulator;
 
 import net.lisanza.dropunit.server.DropUnitApplication;
-import net.lisanza.dropunit.server.config.yml.DropUnitConfiguration;
+import net.lisanza.dropunit.server.config.DropUnitConfiguration;
 
-public class App extends DropUnitApplication<DropUnitConfiguration> {
+public class DropUnitSimulator extends DropUnitApplication<DropUnitConfiguration> {
 
     public static void main(String[] args) throws Exception {
         // Start the application

@@ -7,11 +7,11 @@ import net.lisanza.dropunit.engineundertest.config.yml.AppConfiguration;
 import net.lisanza.dropunit.engineundertest.controller.ProxyController;
 import org.glassfish.jersey.logging.LoggingFeature;
 
-public class App extends Application<AppConfiguration> {
+public class DropUnitUnderTestApplication extends Application<AppConfiguration> {
 
     public static void main(String[] args) throws Exception {
         // Start the application
-        new App().run(args);
+        new DropUnitUnderTestApplication().run(args);
     }
 
     @Override

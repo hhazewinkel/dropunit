@@ -1,6 +1,9 @@
 package net.lisanza.dropunit.server.services;
 
 import net.lisanza.dropunit.server.services.data.ReceivedRequest;
+import net.lisanza.dropunit.server.services.registrations.DynamicEndpointRegistrations;
+import net.lisanza.dropunit.server.services.registrations.NotFoundEndpointRegistrations;
+import net.lisanza.dropunit.server.services.registrations.StaticEndpointRegistrations;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -18,11 +21,17 @@ public class EndpointLookupService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(EndpointLookupService.class);
 
-    private EndpointRegistrationService registrationService;
+    private final StaticEndpointRegistrations staticEndpointRegistrations;
+    private final DynamicEndpointRegistrations dynamicEndpointRegistrations;
+    private final NotFoundEndpointRegistrations notFoundEndpointRegistrations;
     private final EndpointValidator validator = new EndpointValidator();
 
-    public EndpointLookupService(EndpointRegistrationService registrationService) {
-        this.registrationService = registrationService;
+    public EndpointLookupService(final StaticEndpointRegistrations staticEndpointRegistrations,
+                                 final DynamicEndpointRegistrations dynamicRegistrations,
+                                 final NotFoundEndpointRegistrations notFoundRegistrations) {
+        this.staticEndpointRegistrations = staticEndpointRegistrations;
+        this.dynamicEndpointRegistrations = dynamicRegistrations;
+        this.notFoundEndpointRegistrations = notFoundRegistrations;
     }
 
     public DropUnitEndpoint lookupEndpoint(ReceivedRequest receivedRequest) {
@@ -43,7 +52,7 @@ public class EndpointLookupService {
             }
         }
         LOGGER.warn("missing registration: {}", receivedRequest);
-        registrationService.registerNotFound(receivedRequest);
+        notFoundEndpointRegistrations.getRegistrations().add(receivedRequest);
         throw new NotFoundException("missing registration: " + receivedRequest.getUrl());
     }
 
@@ -64,14 +73,14 @@ public class EndpointLookupService {
 
     public List<DropUnitEndpoint> lookupEndpoints(String url, String method) {
         List<DropUnitEndpoint> dynamicRegistrations = findByUrlAndMethod(url, method,
-                registrationService.getDynamicRegistrations());
+                dynamicEndpointRegistrations.getRegistrations());
         Collections.sort(dynamicRegistrations);
         if (0 < dynamicRegistrations.size()) {
             LOGGER.info("found {} dynamic registrations", dynamicRegistrations.size());
             return dynamicRegistrations;
         }
         List<DropUnitEndpoint> staticRegistrations = findByUrlAndMethod(url, method,
-                registrationService.getStaticRegistrations());
+                this.staticEndpointRegistrations.getRegistrations());
         Collections.sort(staticRegistrations);
         LOGGER.info("found {} static registrations", staticRegistrations.size());
         return staticRegistrations;

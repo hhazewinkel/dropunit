@@ -1,5 +1,6 @@
-package net.lisanza.dropunit.server.services;
+package net.lisanza.dropunit.server.services.registrations;
 
+import net.lisanza.dropunit.server.services.DropUnitEndpoint;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -7,9 +8,9 @@ import org.slf4j.LoggerFactory;
 import javax.ws.rs.BadRequestException;
 import java.util.ArrayList;
 
-class EndpointRegistrations extends ArrayList<DropUnitEndpoint> {
+public class EndpointRegistrationList extends ArrayList<DropUnitEndpoint> {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(EndpointRegistrations.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(EndpointRegistrationList.class);
 
     public DropUnitEndpoint findById(final String dropId) {
         if (StringUtils.isEmpty(dropId)) {

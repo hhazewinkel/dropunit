@@ -1,4 +1,4 @@
-package net.lisanza.dropunit.server.config.yml;
+package net.lisanza.dropunit.server.config;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.dropwizard.core.Configuration;
