@@ -1,14 +1,12 @@
 package net.lisanza.dropunit.server.rest.controlers;
 
+import lombok.extern.slf4j.Slf4j;
 import net.lisanza.dropunit.server.rest.constants.RequestMappings;
 import net.lisanza.dropunit.server.services.DropUnitCounters;
 import net.lisanza.dropunit.server.services.DropUnitEndpoint;
 import net.lisanza.dropunit.server.services.EndpointLookupService;
-import net.lisanza.dropunit.server.services.EndpointRegistrationService;
 import net.lisanza.dropunit.server.services.data.ReceivedRequest;
 import net.lisanza.dropunit.server.services.exceptions.DropUnitBadRequest;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.ws.rs.DELETE;
@@ -21,18 +19,15 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.Response;
 import java.util.Enumeration;
 
+@Slf4j
 @Path(RequestMappings.ROOT_SERVICE)
 public class DropUnitController {
-    private static final Logger LOGGER = LoggerFactory.getLogger(DropUnitController.class);
 
     private final DropUnitCounters dropUnitCounters;
-    private final EndpointRegistrationService registrationService;
     private final EndpointLookupService lookupService;
 
-    public DropUnitController(EndpointRegistrationService registrationService,
-                              EndpointLookupService lookupService,
+    public DropUnitController(EndpointLookupService lookupService,
                               DropUnitCounters dropUnitCounters) {
-        this.registrationService = registrationService;
         this.lookupService = lookupService;
         this.dropUnitCounters = dropUnitCounters;
     }
@@ -88,18 +83,18 @@ public class DropUnitController {
             name = headerNames.nextElement();
             receivedRequest.addHeader(name, request.getHeader(name));
         }
-        LOGGER.debug("received request: {}", receivedRequest);
+            log.debug("received request: {}", receivedRequest);
         return processReceivedRequest(receivedRequest);
     }
 
     public Response processReceivedRequest(ReceivedRequest receivedRequest) {
         if (receivedRequest == null) {
-            LOGGER.warn("'received request' is missing!");
+            log.warn("'received request' is missing!");
             throw new DropUnitBadRequest("'received request' is missing!");
         }
 
         DropUnitEndpoint endpoint = lookupService.lookupEndpoint(receivedRequest);
-        LOGGER.debug(endpoint.requestInfoString());
+        log.debug(endpoint.requestInfoString());
         // Response build up
         return generateResponse(endpoint);
     }
@@ -116,7 +111,7 @@ public class DropUnitController {
     }
 
     private Response.ResponseBuilder buildResponse(DropUnitEndpoint dropUnitEndpoint) {
-        LOGGER.info("response code: {}", dropUnitEndpoint.getResponse().getCode());
+        log.info("response code: {}", dropUnitEndpoint.getResponse().getCode());
         return Response.status(Response.Status.fromStatusCode(dropUnitEndpoint.getResponse().getCode()));
     }
 

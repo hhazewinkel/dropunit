@@ -1,14 +1,17 @@
 package net.lisanza.dropunit.server.rest.dto;
 
-
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.LinkedHashMap;
 
 import static org.apache.commons.lang3.StringUtils.isNotEmpty;
 
+@Getter
+@Setter
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonPropertyOrder({"matchAll", "matchValue", "included", "excluded"})
 public class DropUnitParametersDto {

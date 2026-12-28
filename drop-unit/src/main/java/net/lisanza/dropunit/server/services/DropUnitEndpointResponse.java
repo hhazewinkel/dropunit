@@ -1,5 +1,7 @@
 package net.lisanza.dropunit.server.services;
 
+import lombok.Getter;
+import lombok.Setter;
 import net.lisanza.dropunit.server.rest.dto.DropUnitHeaderDto;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 
@@ -7,6 +9,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@Getter
+@Setter
 public class DropUnitEndpointResponse {
 
     private int code;
@@ -16,40 +20,6 @@ public class DropUnitEndpointResponse {
     private String contentType;
 
     private String body;
-
-    // Getters and Setters
-
-    public int getCode() {
-        return code;
-    }
-
-    public void setCode(int code) {
-        this.code = code;
-    }
-
-    public Map<String, String> getHeaders() {
-        return headers;
-    }
-
-    public void setHeaders(Map<String, String> headers) {
-        this.headers = headers;
-    }
-
-    public String getContentType() {
-        return contentType;
-    }
-
-    public void setContentType(String contentType) {
-        this.contentType = contentType;
-    }
-
-    public String getBody() {
-        return body;
-    }
-
-    public void setBody(String body) {
-        this.body = body;
-    }
 
     // Builders
 

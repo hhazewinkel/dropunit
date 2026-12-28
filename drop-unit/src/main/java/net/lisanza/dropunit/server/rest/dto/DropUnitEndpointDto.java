@@ -1,12 +1,16 @@
 package net.lisanza.dropunit.server.rest.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.apache.commons.lang3.StringUtils.isNotEmpty;
 
+@Getter
+@Setter
 public class DropUnitEndpointDto {
 
     @JsonProperty("url")
@@ -30,10 +34,6 @@ public class DropUnitEndpointDto {
     @JsonProperty("responseDelay")
     private int responseDelay;
 
-    public String getUrl() {
-        return url;
-    }
-
     public void setUrl(String url) {
         if (isNotEmpty(url)) {
             String[] uriParts = url.split("\\?", 2);
@@ -41,60 +41,12 @@ public class DropUnitEndpointDto {
         this.url = url;
     }
 
-    public String getMethod() {
-        return method;
-    }
-
-    public void setMethod(String method) {
-        this.method = method;
-    }
-
-    public DropUnitParametersDto getRequestParameters() {
-        return requestParameters;
-    }
-
-    public void setRequestParameters(DropUnitParametersDto requestParameters) {
-        this.requestParameters = requestParameters;
-    }
-
-    public List<DropUnitHeaderDto> getRequestHeaders() {
-        return requestHeaders;
-    }
-
-    public void setRequestHeaders(List<DropUnitHeaderDto> requestHeaders) {
-        this.requestHeaders = requestHeaders;
-    }
-
     public void addRequestHeader(DropUnitHeaderDto requestHeader) {
         this.requestHeaders.add(requestHeader);
     }
 
-    public int getResponseCode() {
-        return responseCode;
-    }
-
-    public void setResponseCode(int responseCode) {
-        this.responseCode = responseCode;
-    }
-
-    public List<DropUnitHeaderDto> getResponseHeaders() {
-        return responseHeaders;
-    }
-
-    public void setResponseHeaders(List<DropUnitHeaderDto> responseHeaders) {
-        this.responseHeaders = responseHeaders;
-    }
-
     public void addResponseHeader(DropUnitHeaderDto ResponseHeader) {
         this.responseHeaders.add(ResponseHeader);
-    }
-
-    public int getResponseDelay() {
-        return responseDelay;
-    }
-
-    public void setResponseDelay(int responseDelay) {
-        this.responseDelay = responseDelay;
     }
 
     @Override

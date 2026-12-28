@@ -1,5 +1,6 @@
 package net.lisanza.dropunit.server.rest.controlers;
 
+import lombok.extern.slf4j.Slf4j;
 import net.lisanza.dropunit.server.rest.constants.RequestMappings;
 import net.lisanza.dropunit.server.rest.dto.DropUnitRegistrationResponseDto;
 import net.lisanza.dropunit.server.rest.dto.ReceivedRequestDto;
@@ -7,8 +8,6 @@ import net.lisanza.dropunit.server.services.DropUnitEndpoint;
 import net.lisanza.dropunit.server.services.EndpointRegistrationService;
 import net.lisanza.dropunit.server.services.data.ReceivedRequest;
 import net.lisanza.dropunit.server.services.exceptions.DropUnitNotFound;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
@@ -29,12 +28,11 @@ import static net.lisanza.dropunit.server.rest.constants.RequestMappings.URI_GET
 import static net.lisanza.dropunit.server.rest.constants.RequestMappings.URI_GETALLNOTFOUNDS;
 import static net.lisanza.dropunit.server.rest.constants.RequestMappings.URI_RECIEVED_DROPID_NUMBER;
 
+@Slf4j
 @Produces(MediaType.APPLICATION_JSON) // we produce always JSON. We might read other media types.
 @Path(RequestMappings.DROP_UNIT_SERVICE)
 public class DropAssertionController {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(DropAssertionController.class);
-
+    
     private final EndpointRegistrationService dropUnitService;
 
     public DropAssertionController(EndpointRegistrationService dropUnitService) {
@@ -44,7 +42,7 @@ public class DropAssertionController {
     @DELETE
     @Path(URI_CLEARALLDROPS)
     public String clearAllDrop() {
-        LOGGER.debug("Called clearAllDrop");
+        log.debug("Called clearAllDrop");
         return dropUnitService.dropDynamic();
     }
 
@@ -52,10 +50,10 @@ public class DropAssertionController {
     @Path(URI_GETALLDROPS)
     public Collection<DropUnitEndpoint> getAllDrop() {
         try {
-            LOGGER.debug("Called getAllDrop");
+            log.debug("Called getAllDrop");
             return dropUnitService.getStaticEndpointRegistrations();
         } catch (Exception e) {
-            LOGGER.warn("Failure generating response getAllDrop", e);
+            log.warn("Failure generating response getAllDrop", e);
         }
         throw new InternalServerErrorException();
     }
@@ -64,7 +62,7 @@ public class DropAssertionController {
     @Path(URI_GETALLNOTFOUNDS)
     public Collection<ReceivedRequestDto> getNotFound() {
         try {
-            LOGGER.debug("Called get all not found registrations.");
+            log.debug("Called get all not found registrations.");
             List<ReceivedRequestDto> notFoundReceivedRequestDto = new ArrayList<>();
             for (ReceivedRequest receivedRequest: dropUnitService.getAllNotFound()) {
                 notFoundReceivedRequestDto.add(new ReceivedRequestDto()
@@ -75,7 +73,7 @@ public class DropAssertionController {
             }
             return notFoundReceivedRequestDto;
         } catch (Exception e) {
-            LOGGER.warn("Failure generating response getNotFound", e);
+            log.warn("Failure generating response getNotFound", e);
         }
         throw new InternalServerErrorException();
     }
@@ -84,12 +82,12 @@ public class DropAssertionController {
     @Path(URI_COUNT_NOTFOUND)
     public DropUnitRegistrationResponseDto getCountNotFound() {
         try {
-            LOGGER.debug("Called getCountNotFound");
+            log.debug("Called getCountNotFound");
             return new DropUnitRegistrationResponseDto()
                     .withResult("OK")
                     .withCount(dropUnitService.getAllNotFound().size());
         } catch (Exception e) {
-            LOGGER.warn("Failure generating response getCountNotFound", e);
+            log.warn("Failure generating response getCountNotFound", e);
         }
         throw new InternalServerErrorException();
     }
@@ -98,7 +96,7 @@ public class DropAssertionController {
     @Path(URI_COUNT_DROPID)
     public DropUnitRegistrationResponseDto getDropCount(@PathParam("dropId") String dropId) {
         try {
-            LOGGER.debug("Called getDropCount");
+            log.debug("Called getDropCount");
             DropUnitEndpoint endpoint = dropUnitService.lookupEndpoint(dropId);
             if (endpoint != null) {
                 return new DropUnitRegistrationResponseDto()
@@ -107,7 +105,7 @@ public class DropAssertionController {
                         .withCount(endpoint.getCount());
             }
         } catch (Exception e) {
-            LOGGER.warn("Failure generating response getDropCount", e);
+            log.warn("Failure generating response getDropCount", e);
         }
         throw new DropUnitNotFound("could not find endpoint:" + dropId);
     }
@@ -117,7 +115,7 @@ public class DropAssertionController {
     public DropUnitRegistrationResponseDto deleteEndpoint(@PathParam("dropId") String dropId) {
         boolean found = false;
         try {
-            LOGGER.debug("Called deleteEndpoint");
+            log.debug("Called deleteEndpoint");
             DropUnitEndpoint endpoint = dropUnitService.deregister(dropId);
             if (endpoint != null) {
                 found = true;
@@ -127,7 +125,7 @@ public class DropAssertionController {
                         .withCount(endpoint.getCount());
             }
         } catch (Exception e) {
-            LOGGER.warn("Failure generating response getDropCount", e);
+            log.warn("Failure generating response getDropCount", e);
         }
         if (found) {
             throw new DropUnitNotFound("could not find endpoint:" + dropId);
@@ -142,7 +140,7 @@ public class DropAssertionController {
                               @PathParam("number") int number) {
         boolean found = false;
         try {
-            LOGGER.debug("Called getDropCount");
+            log.debug("Called getDropCount");
             DropUnitEndpoint endpoint = dropUnitService.lookupEndpoint(dropId);
             if (endpoint != null) {
                 found = true;
@@ -152,7 +150,7 @@ public class DropAssertionController {
                 }
             }
         } catch (Exception e) {
-            LOGGER.warn("Failure generating response getDropCount", e);
+            log.warn("Failure generating response getDropCount", e);
         }
         if (found) {
             throw new DropUnitNotFound("could not find endpoint:" + dropId);

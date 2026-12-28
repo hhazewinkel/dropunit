@@ -16,12 +16,8 @@ import net.lisanza.dropunit.server.services.registrations.DynamicEndpointRegistr
 import net.lisanza.dropunit.server.services.registrations.NotFoundEndpointRegistrations;
 import net.lisanza.dropunit.server.services.registrations.StaticEndpointRegistrations;
 import org.glassfish.jersey.logging.LoggingFeature;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public class DropUnitApplication<TypeOfConfiguration extends DropUnitConfiguration> extends Application<TypeOfConfiguration> {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(DropUnitApplication.class);
 
     @Override
     public void run(TypeOfConfiguration configuration, Environment environment) {
@@ -47,7 +43,7 @@ public class DropUnitApplication<TypeOfConfiguration extends DropUnitConfigurati
                 LoggingFeature.Verbosity.PAYLOAD_ANY));
 
         // Registration of the REST controllers
-        environment.jersey().register(new DropUnitController(registrationService, lookupService, dropUnitCounters));
+        environment.jersey().register(new DropUnitController(lookupService, dropUnitCounters));
         environment.jersey().register(new DropRegistrationController(registrationService));
         environment.jersey().register(new DropAssertionController(registrationService));
 

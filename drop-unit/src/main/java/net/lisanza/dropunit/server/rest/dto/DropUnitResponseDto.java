@@ -1,7 +1,11 @@
 package net.lisanza.dropunit.server.rest.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Getter;
+import lombok.Setter;
 
+@Getter
+@Setter
 public class DropUnitResponseDto {
 
     @JsonProperty("responseContentType")
@@ -9,22 +13,6 @@ public class DropUnitResponseDto {
 
     @JsonProperty("responseBody")
     private String responseBody;
-
-    public String getResponseContentType() {
-        return responseContentType;
-    }
-
-    public void setResponseContentType(String responseContentType) {
-        this.responseContentType = responseContentType;
-    }
-
-    public String getResponseBody() {
-        return responseBody;
-    }
-
-    public void setResponseBody(String responseBody) {
-        this.responseBody = responseBody;
-    }
 
     @Override
     public String toString() {

@@ -1,9 +1,13 @@
 package net.lisanza.dropunit.server.rest.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.List;
 
+@Getter
+@Setter
 public class DropUnitRequestPatternsDto {
 
     @JsonProperty("requestContentType")
@@ -11,22 +15,6 @@ public class DropUnitRequestPatternsDto {
 
     @JsonProperty("requestBodyPatterns")
     private List<String> patterns;
-
-    public String getRequestContentType() {
-        return requestContentType;
-    }
-
-    public void setRequestContentType(String requestContentType) {
-        this.requestContentType = requestContentType;
-    }
-
-    public List<String> getPatterns() {
-        return patterns;
-    }
-
-    public void setPatterns(List<String> patterns) {
-        this.patterns = patterns;
-    }
 
     @Override
     public String toString() {

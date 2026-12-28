@@ -1,11 +1,13 @@
 package net.lisanza.dropunit.server.services.data;
 
+import lombok.Getter;
 import net.lisanza.dropunit.server.rest.dto.DropUnitHeaderDto;
 
 import java.util.Hashtable;
 import java.util.List;
 import java.util.Map;
 
+@Getter
 public class ReceivedRequest {
 
     private String path;
@@ -18,30 +20,8 @@ public class ReceivedRequest {
 
     private String body;
 
-    // getters and setters
-
-    public String getPath() {
-        return path;
-    }
-
-    public String getQueryString() {
-        return queryString;
-    }
-
-    public String getMethod() {
-        return method;
-    }
-
-    public Map<String, String> getHeaders() {
-        return headers;
-    }
-
     public void addHeader(String name, String value) {
         this.headers.put(name, value);
-    }
-
-    public String getBody() {
-        return body;
     }
 
     public String getContentType() {

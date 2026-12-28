@@ -1,8 +1,13 @@
 package net.lisanza.dropunit.server.rest.dto;
 
+import lombok.Getter;
+import lombok.Setter;
+
 import java.util.Hashtable;
 import java.util.Map;
 
+@Getter
+@Setter
 public class ReceivedRequestDto {
 
     private String path;
@@ -12,40 +17,6 @@ public class ReceivedRequestDto {
     private String method;
 
     private Map<String, String> headers = new Hashtable<>();
-
-    // getters and setters
-
-    public String getPath() {
-        return path;
-    }
-
-    public void setPath(String path) {
-        this.path = path;
-    }
-
-    public String getQueryString() {
-        return queryString;
-    }
-
-    public void setQueryString(String queryString) {
-        this.queryString = queryString;
-    }
-
-    public String getMethod() {
-        return method;
-    }
-
-    public void setMethod(String method) {
-        this.method = method;
-    }
-
-    public Map<String, String> getHeaders() {
-        return headers;
-    }
-
-    public void setHeaders(Map<String, String> headers) {
-        this.headers = headers;
-    }
 
     // with-builders
 

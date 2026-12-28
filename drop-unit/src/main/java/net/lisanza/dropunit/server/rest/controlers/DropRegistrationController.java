@@ -1,5 +1,6 @@
 package net.lisanza.dropunit.server.rest.controlers;
 
+import lombok.extern.slf4j.Slf4j;
 import net.lisanza.dropunit.server.rest.constants.RequestMappings;
 import net.lisanza.dropunit.server.rest.dto.DropUnitEndpointDto;
 import net.lisanza.dropunit.server.rest.dto.DropUnitRegistrationResponseDto;
@@ -8,8 +9,6 @@ import net.lisanza.dropunit.server.services.DropUnitEndpoint;
 import net.lisanza.dropunit.server.services.DropUnitEndpointRequest;
 import net.lisanza.dropunit.server.services.DropUnitEndpointResponse;
 import net.lisanza.dropunit.server.services.EndpointRegistrationService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
@@ -27,12 +26,11 @@ import static net.lisanza.dropunit.server.rest.constants.RequestMappings.URI_DEL
 import static net.lisanza.dropunit.server.rest.constants.RequestMappings.URI_DELIVERY_ENDPOINT_DROPID_REQUESTBODY;
 import static net.lisanza.dropunit.server.rest.constants.RequestMappings.URI_DELIVERY_ENDPOINT_DROPID_RESPONSEBODY;
 
+@Slf4j
 @Produces(MediaType.APPLICATION_JSON) // we produce always JSON. We might read other media types.
 @Path(RequestMappings.DROP_UNIT_SERVICE)
 public class DropRegistrationController {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(DropRegistrationController.class);
-
+    
     private final EndpointRegistrationService dropUnitService;
 
     public DropRegistrationController(EndpointRegistrationService dropUnitService) {
@@ -44,7 +42,7 @@ public class DropRegistrationController {
     @Path(URI_DELIVERY_ENDPOINT)
     public DropUnitRegistrationResponseDto registerEndpoint(@Valid DropUnitEndpointDto dto) {
         try {
-            LOGGER.debug("Called registerEndpoint");
+            log.debug("Called registerEndpoint");
             return new DropUnitRegistrationResponseDto()
                     .withResult("OK")
                     .withId(dropUnitService.registerDynamic(new DropUnitEndpoint()
@@ -57,7 +55,7 @@ public class DropRegistrationController {
                                     .withHeaders(dto.getResponseHeaders()))
                             .withDelay(dto.getResponseDelay())));
         } catch (Exception e) {
-            LOGGER.warn("Failure in registration of endpoint", e);
+            log.warn("Failure in registration of endpoint", e);
         }
         throw new InternalServerErrorException();
     }
@@ -68,14 +66,14 @@ public class DropRegistrationController {
     public DropUnitRegistrationResponseDto registerRequestPatterns(@PathParam("dropId") String dropId,
                                                                    @Valid DropUnitRequestPatternsDto requestDto) {
         try {
-            LOGGER.debug("Called registerRequestPatterns {}", dropId);
+            log.debug("Called registerRequestPatterns {}", dropId);
             return new DropUnitRegistrationResponseDto()
                     .withId(dropId)
                     .withResult(dropUnitService.registerRequest(dropId, new DropUnitEndpointRequest()
                             .withContentType(requestDto.getRequestContentType())
                             .withPatterns(requestDto.getPatterns())));
         } catch (Exception e) {
-            LOGGER.warn("Failure generating response registerDropUnitRequestBody", e);
+            log.warn("Failure generating response registerDropUnitRequestBody", e);
         }
         throw new InternalServerErrorException();
     }
@@ -86,14 +84,14 @@ public class DropRegistrationController {
                                                                @PathParam("dropId") String dropId,
                                                                String requestBody) {
         try {
-            LOGGER.debug("Called registerRequestBody {}", dropId);
+            log.debug("Called registerRequestBody {}", dropId);
             return new DropUnitRegistrationResponseDto()
                     .withId(dropId)
                     .withResult(dropUnitService.registerRequest(dropId, new DropUnitEndpointRequest()
                             .withContentType(request.getContentType())
                             .withBody(requestBody)));
         } catch (Exception e) {
-            LOGGER.warn("Failure generating response registerDropUnitRequestBody", e);
+            log.warn("Failure generating response registerDropUnitRequestBody", e);
         }
         throw new InternalServerErrorException();
     }
@@ -104,14 +102,14 @@ public class DropRegistrationController {
                                                                 @PathParam("dropId") String dropId,
                                                                 String responseBody) {
         try {
-            LOGGER.debug("Called registerResponseBody {}", dropId);
+            log.debug("Called registerResponseBody {}", dropId);
             return new DropUnitRegistrationResponseDto()
                     .withId(dropId)
                     .withResult(dropUnitService.registerResponse(dropId, new DropUnitEndpointResponse()
                             .withContentType(request.getContentType())
                             .withBody(responseBody)));
         } catch (Exception e) {
-            LOGGER.warn("Failure generating response putDropUnitResponseBody", e);
+            log.warn("Failure generating response putDropUnitResponseBody", e);
         }
         throw new InternalServerErrorException();
     }

@@ -2,8 +2,6 @@ package net.lisanza.dropunit.server.mappers;
 
 import net.lisanza.dropunit.server.services.exceptions.DropUnitBadRequest;
 import net.lisanza.dropunit.server.services.exceptions.DropUnitNotFound;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import javax.ws.rs.BadRequestException;
 import javax.ws.rs.ForbiddenException;
@@ -18,7 +16,6 @@ import javax.ws.rs.core.Response.Status;
 import javax.ws.rs.ext.ExceptionMapper;
 
 public class ExceptionHandler implements ExceptionMapper<Exception> {
-    private static final Logger LOGGER = LoggerFactory.getLogger(ExceptionHandler.class);
 
     @Override
     public Response toResponse(final Exception exception) {

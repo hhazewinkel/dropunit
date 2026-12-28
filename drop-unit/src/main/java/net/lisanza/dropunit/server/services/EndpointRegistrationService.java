@@ -1,19 +1,17 @@
 package net.lisanza.dropunit.server.services;
 
+import lombok.extern.slf4j.Slf4j;
 import net.lisanza.dropunit.server.services.data.ReceivedRequest;
 import net.lisanza.dropunit.server.services.exceptions.DropUnitBadRequest;
 import net.lisanza.dropunit.server.services.registrations.DynamicEndpointRegistrations;
 import net.lisanza.dropunit.server.services.registrations.NotFoundEndpointRegistrations;
 import net.lisanza.dropunit.server.services.registrations.StaticEndpointRegistrations;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.Collection;
 import java.util.UUID;
 
+@Slf4j
 public class EndpointRegistrationService {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(EndpointRegistrationService.class);
 
     private final StaticEndpointRegistrations staticEndpointRegistrations;
     private final DynamicEndpointRegistrations dynamicEndpointRegistrations;
@@ -51,25 +49,25 @@ public class EndpointRegistrationService {
     }
 
     public String registerDynamic(DropUnitEndpoint endpoint) {
-        LOGGER.debug("registrations before {}", dynamicEndpointRegistrations.getRegistrations().size());
+        log.debug("registrations before {}", dynamicEndpointRegistrations.getRegistrations().size());
         String dropId = UUID.randomUUID().toString();
         endpoint.setId(dropId);
-        LOGGER.debug("register {} - {}", dropId, endpoint);
+        log.debug("register {} - {}", dropId, endpoint);
         dynamicEndpointRegistrations.getRegistrations().add(endpoint);
-        LOGGER.debug("registrations after {}", dynamicEndpointRegistrations.getRegistrations().size());
+        log.debug("registrations after {}", dynamicEndpointRegistrations.getRegistrations().size());
         return dropId;
     }
 
     public DropUnitEndpoint deregister(String dropId) {
-        LOGGER.debug("registrations before {}", dynamicEndpointRegistrations.getRegistrations().size());
+        log.debug("registrations before {}", dynamicEndpointRegistrations.getRegistrations().size());
         for (DropUnitEndpoint registration: dynamicEndpointRegistrations.getRegistrations()) {
             if ((registration.getId() != null) && (registration.getId().equals(dropId))) {
                 dynamicEndpointRegistrations.getRegistrations().remove(registration);
-                LOGGER.debug("registrations after {}", dynamicEndpointRegistrations.getRegistrations().size());
+                log.debug("registrations after {}", dynamicEndpointRegistrations.getRegistrations().size());
                 return registration;
             }
         }
-        LOGGER.debug("registrations after {}", dynamicEndpointRegistrations.getRegistrations().size());
+        log.debug("registrations after {}", dynamicEndpointRegistrations.getRegistrations().size());
         return null;
     }
 
@@ -101,7 +99,7 @@ public class EndpointRegistrationService {
 
     public void registerNotFound(ReceivedRequest notFoundRequest) {
         if (notFoundRequest == null) {
-            LOGGER.warn("'request' is missing!");
+            log.warn("'request' is missing!");
             throw new DropUnitBadRequest("'request' is missing!");
         }
         notFoundEndpointRegistrations.add(notFoundRequest);
