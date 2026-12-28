@@ -1,6 +1,6 @@
-FROM openjdk:17
+FROM eclipse-temurin:21-jdk
 
 RUN mkdir /application
 
 WORKDIR /application
-ENTRYPOINT chmod +x scripts/start-application.sh; scripts/start-application.sh
+ENTRYPOINT ["java", "-jar", "target/engine-under-test.jar", "server", "config/config-docker.yml"]
