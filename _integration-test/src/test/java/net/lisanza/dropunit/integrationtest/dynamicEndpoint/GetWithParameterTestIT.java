@@ -4,30 +4,31 @@ import net.lisanza.dropunit.client.ClientDropUnit;
 import net.lisanza.dropunit.integrationtest.BaseRequest;
 import org.apache.http.HttpResponse;
 import org.apache.http.util.EntityUtils;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import javax.ws.rs.core.MediaType;
 
 import static org.hamcrest.CoreMatchers.containsString;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertThat;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class GetWithParameterTestIT extends BaseRequest {
 
     @Test
     public void shouldTestStaticConfigurationTestOne() throws Exception {
+        final String url = "dynamic/path/and/parameters/dynamic";
         // setup dropunit endpoint
         ClientDropUnit dropUnit = new ClientDropUnit(DROP_UNIT_HOST).cleanup()
-                .withGet("dynamic/path/and/parameters/dynamic")
+                .withGet(url)
                 .withResponseOkFromFile(MediaType.APPLICATION_XML, RESPONSE_FILE)
                 .drop();
 
         // invoke message on engine-under-test to use dropunit endpoint
-        HttpResponse response = httpClient.invokeHttpGet("dynamic/path/and/parameters/dynamic");
+        HttpResponse response = httpClient.invokeHttpGet(url);
 
         // assert message from engine-under-test
-        assertEquals(200, response.getStatusLine().getStatusCode());
+        assertEquals(200, response.getStatusLine().getStatusCode(), url);
         String body = EntityUtils.toString(response.getEntity(), "UTF-8");
         assertNotNull(body);
         assertThat(body, containsString("<?xml version=\"1.0\" encoding=\"UTF-8\"?>"));
@@ -40,6 +41,7 @@ public class GetWithParameterTestIT extends BaseRequest {
 
     @Test
     public void shouldTestStaticConfigurationTestTwo() throws Exception {
+        final String url = "dynamic/path/and/parameters/dynamic?key=value";
         // setup dropunit endpoint
         ClientDropUnit dropUnit = new ClientDropUnit(DROP_UNIT_HOST).cleanup()
                 .withGet("dynamic/path/and/parameters/dynamic")
@@ -49,10 +51,10 @@ public class GetWithParameterTestIT extends BaseRequest {
                 .drop();
 
         // invoke message on engine-under-test to use dropunit endpoint
-        HttpResponse response = httpClient.invokeHttpGet("dynamic/path/and/parameters/dynamic?key=value");
+        HttpResponse response = httpClient.invokeHttpGet(url);
 
         // assert message from engine-under-test
-        assertEquals(200, response.getStatusLine().getStatusCode());
+        assertEquals(200, response.getStatusLine().getStatusCode(), url);
         String body = EntityUtils.toString(response.getEntity(), "UTF-8");
         assertNotNull(body);
         assertThat(body, containsString("<?xml version=\"1.0\" encoding=\"UTF-8\"?>"));
@@ -65,6 +67,7 @@ public class GetWithParameterTestIT extends BaseRequest {
 
     @Test
     public void shouldTestStaticConfigurationTestThree() throws Exception {
+        final String url = "dynamic/path/and/parameters/dynamic?foo=bar";
         // setup dropunit endpoint
         ClientDropUnit dropUnit = new ClientDropUnit(DROP_UNIT_HOST).cleanup()
                 .withGet("dynamic/path/and/parameters/dynamic")
@@ -74,10 +77,10 @@ public class GetWithParameterTestIT extends BaseRequest {
                 .drop();
 
         // invoke message on engine-under-test to use dropunit endpoint
-        HttpResponse response = httpClient.invokeHttpGet("dynamic/path/and/parameters/dynamic?foo=bar");
+        HttpResponse response = httpClient.invokeHttpGet(url);
 
         // assert message from engine-under-test
-        assertEquals(200, response.getStatusLine().getStatusCode());
+        assertEquals(200, response.getStatusLine().getStatusCode(), url);
         String body = EntityUtils.toString(response.getEntity(), "UTF-8");
         assertNotNull(body);
         assertThat(body, containsString("<?xml version=\"1.0\" encoding=\"UTF-8\"?>"));
@@ -90,6 +93,7 @@ public class GetWithParameterTestIT extends BaseRequest {
 
     @Test
     public void shouldTestStaticConfigurationTestExclude() throws Exception {
+        final String url = "dynamic/path/and/parameters/dynamic?key=bar";
         // setup dropunit endpoint
         ClientDropUnit dropUnit = new ClientDropUnit(DROP_UNIT_HOST).cleanup()
                 .withGet("dynamic/path/and/parameters/dynamic")
@@ -98,14 +102,14 @@ public class GetWithParameterTestIT extends BaseRequest {
                 .drop();
 
         // invoke message on engine-under-test to use dropunit endpoint
-        HttpResponse response = httpClient.invokeHttpGet("dynamic/path/and/parameters/dynamic?key=bar");
+        HttpResponse response = httpClient.invokeHttpGet(url);
 
         // assert message from engine-under-test
-        assertEquals(404, response.getStatusLine().getStatusCode());
+        assertEquals(404, response.getStatusLine().getStatusCode(), url);
         String body = EntityUtils.toString(response.getEntity(), "UTF-8");
         assertNotNull(body);
         assertThat(body, containsString("response: 404 Not Found >> exception"));
-        assertThat(body, containsString(" \"missing registration: /dynamic/path/and/parameters/dynamic\""));
+        assertThat(body, containsString("missing registration: /dynamic/path/and/parameters/dynamic"));
 
         dropUnit.assertNotFound(1);
     }

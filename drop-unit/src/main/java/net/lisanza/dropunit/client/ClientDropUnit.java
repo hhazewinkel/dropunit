@@ -18,9 +18,8 @@ import java.util.List;
 
 import static net.lisanza.dropunit.server.utils.FileUtils.readFromFile;
 import static net.lisanza.dropunit.server.utils.FileUtils.readListFromXml;
-import static org.hamcrest.CoreMatchers.is;
-import static org.junit.Assert.assertThat;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * This class is to be used for setting up the DropUnit simulator.
@@ -484,7 +483,7 @@ public class ClientDropUnit extends BaseDropUnitClient {
      * @param count The expected number of requests
      */
     public void assertCountRecievedRequests(int count) {
-        assertThat("unexpected request count", executeRetrieveCount(id), is(count));
+        assertEquals(count, executeRetrieveCount(id), "unexpected request count");
     }
 
     /**
@@ -506,8 +505,7 @@ public class ClientDropUnit extends BaseDropUnitClient {
     public void assertReceivedFromPatterns(int number) {
         String requestBody = executeRetrieveReceived(id, number);
         for (String pattern : requestPatterns.getPatterns()) {
-            assertTrue("missing pattern ->> '" + pattern + "'",
-                    requestBody.contains(pattern));
+            assertTrue(requestBody.contains(pattern), "missing pattern ->> '" + pattern + "'");
         }
     }
 
@@ -528,8 +526,7 @@ public class ClientDropUnit extends BaseDropUnitClient {
      * @param toMatch
      */
     public void assertReceived(int number, String toMatch) {
-        assertThat("unexpected amount of expected requests",
-                executeRetrieveReceived(id, number), is(toMatch));
+        assertEquals(toMatch, executeRetrieveReceived(id, number), "unexpected amount of expected requests");
     }
 
     /**
@@ -538,8 +535,8 @@ public class ClientDropUnit extends BaseDropUnitClient {
      */
     public void assertNotFound(int expected) {
         ReceivedRequestDto[] notFound = executeRetrieveNotFound();
-        assertThat("unexpected amount of 'not-found' ->> " + StringUtils.join(notFound, ","),
-                notFound.length, is(expected));
+        assertEquals(expected, notFound.length,
+                "unexpected amount of 'not-found' ->> " + StringUtils.join(notFound, ","));
     }
 
     // toString

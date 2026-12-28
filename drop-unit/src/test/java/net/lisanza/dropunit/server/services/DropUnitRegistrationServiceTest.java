@@ -3,12 +3,12 @@ package net.lisanza.dropunit.server.services;
 import net.lisanza.dropunit.server.services.registrations.DynamicEndpointRegistrations;
 import net.lisanza.dropunit.server.services.registrations.NotFoundEndpointRegistrations;
 import net.lisanza.dropunit.server.services.registrations.StaticEndpointRegistrations;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class DropUnitRegistrationServiceTest {
 
@@ -17,7 +17,7 @@ public class DropUnitRegistrationServiceTest {
     NotFoundEndpointRegistrations notFoundRegistrations;
     EndpointRegistrationService subject;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         staticRegistrations = new StaticEndpointRegistrations();
         dynamicRegistrations = new DynamicEndpointRegistrations();

@@ -1,17 +1,17 @@
 package net.lisanza.dropunit.server.services;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import javax.ws.rs.core.MediaType;
 
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.fail;
 
 public class EndpointValidatorTest {
 
     private EndpointValidator subject;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         subject = new EndpointValidator();
     }

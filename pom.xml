@@ -36,7 +36,7 @@
         <dropwizard.version>3.0.4</dropwizard.version>
         <hamcrest.version>2.2</hamcrest.version>
         <httpclient.version>4.5.14</httpclient.version>
-        <junit.version>4.13.2</junit.version>
+        <junit.version>6.1.3</junit.version>
         <mockito.version>5.7.0</mockito.version>
 
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -96,8 +96,8 @@
                 <scope>test</scope>
             </dependency>
             <dependency>
-                <groupId>junit</groupId>
-                <artifactId>junit</artifactId>
+                <groupId>org.junit.jupiter</groupId>
+                <artifactId>junit-jupiter-api</artifactId>
                 <version>${junit.version}</version>
             </dependency>
             <dependency>

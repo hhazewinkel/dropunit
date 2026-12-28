@@ -24,10 +24,10 @@ import static net.lisanza.dropunit.server.rest.constants.RequestMappings.URI_DEL
 import static net.lisanza.dropunit.server.rest.constants.RequestMappings.URI_DELIVERY_ENDPOINT_DROPID_RESPONSEBODY;
 import static net.lisanza.dropunit.server.rest.constants.RequestMappings.URI_GETALLNOTFOUNDS;
 import static net.lisanza.dropunit.server.rest.constants.RequestMappings.URI_RECIEVED_DROPID_NUMBER;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 class BaseDropUnitClient extends BaseHttpClient {
 
@@ -50,7 +50,7 @@ class BaseDropUnitClient extends BaseHttpClient {
             JsonNode obj = OBJECT_MAPPER.readTree(entity.getContent());
             assertResult(DROP_DELIVERY, obj);
             JsonNode idValue = obj.get("id");
-            assertNotNull("no id in response-body for drop-delivery", idValue);
+            assertNotNull(idValue,"no id in response-body for drop-delivery");
             EntityUtils.consume(entity);
             return idValue.asText();
         } catch (IOException e) {
@@ -116,12 +116,12 @@ class BaseDropUnitClient extends BaseHttpClient {
         try {
             HttpResponse response = invokeHttpGet(URI_COUNT_DROPID
                     .replace("{dropId}", dropId));
-            assertEquals("incorrect response code", 200, response.getStatusLine().getStatusCode());
+            assertEquals(200, response.getStatusLine().getStatusCode(), "incorrect response code");
             HttpEntity entity = response.getEntity();
             JsonNode obj = OBJECT_MAPPER.readTree(entity.getContent());
-            assertNotNull("no response-body for drop-delivery", obj);
+            assertNotNull(obj, "no response-body for drop-delivery");
             JsonNode countValue = obj.get("count");
-            assertNotNull("no count in response-body for drop-delivery", countValue);
+            assertNotNull(countValue, "no count in response-body for drop-delivery");
             EntityUtils.consume(entity);
             return countValue.asInt();
         } catch (IOException e) {
@@ -135,7 +135,7 @@ class BaseDropUnitClient extends BaseHttpClient {
             HttpResponse response = invokeHttpGet(URI_RECIEVED_DROPID_NUMBER
                     .replace("{dropId}", dropId)
                     .replace("{number}", number + ""));
-            assertEquals("incorrect response code", 200, response.getStatusLine().getStatusCode());
+            assertEquals(200, response.getStatusLine().getStatusCode(), "incorrect response code");
             HttpEntity entity = response.getEntity();
             String responsebody = EntityUtils.toString(entity, "UTF-8");
             EntityUtils.consume(entity);
@@ -152,7 +152,7 @@ class BaseDropUnitClient extends BaseHttpClient {
             assertOkStatus("retrieve not found", response.getStatusLine());
             HttpEntity entity = response.getEntity();
             ReceivedRequestDto[] notFoundEndpoints = OBJECT_MAPPER.readValue(entity.getContent(), ReceivedRequestDto[].class);
-            assertNotNull("no response-body for drop-delivery", notFoundEndpoints);
+            assertNotNull(notFoundEndpoints, "no response-body for drop-delivery");
             EntityUtils.consume(entity);
             return notFoundEndpoints;
         } catch (IOException e) {
@@ -193,15 +193,14 @@ class BaseDropUnitClient extends BaseHttpClient {
     // asserts
 
     private void assertResult(String message, JsonNode obj) {
-        assertNotNull("no response-body for " + message, obj);
+        assertNotNull(obj, "no response-body for " + message);
         JsonNode resultValue = obj.get("result");
-        assertNotNull("no result in response-body for " + message, resultValue);
-        assertTrue("failure for " + message,
-                ("OK".equals(resultValue.textValue())
-                || "deleted".equals(resultValue.textValue())));
+        assertNotNull(resultValue, "no result in response-body for " + message);
+        assertTrue(("OK".equals(resultValue.textValue()) || "deleted".equals(resultValue.textValue())),
+                "failure for " + message);
     }
 
     private void assertOkStatus(String message, StatusLine status) {
-        assertEquals("incorrect response code in " + message, 200, status.getStatusCode());
+        assertEquals(200, status.getStatusCode(), "incorrect response code in " + message);
     }
 }
