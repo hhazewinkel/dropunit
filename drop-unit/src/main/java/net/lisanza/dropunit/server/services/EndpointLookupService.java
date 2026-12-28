@@ -1,6 +1,8 @@
 package net.lisanza.dropunit.server.services;
 
 import net.lisanza.dropunit.server.services.data.ReceivedRequest;
+import net.lisanza.dropunit.server.services.exceptions.DropUnitBadRequest;
+import net.lisanza.dropunit.server.services.exceptions.DropUnitNotFound;
 import net.lisanza.dropunit.server.services.registrations.DynamicEndpointRegistrations;
 import net.lisanza.dropunit.server.services.registrations.NotFoundEndpointRegistrations;
 import net.lisanza.dropunit.server.services.registrations.StaticEndpointRegistrations;
@@ -8,8 +10,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.validation.ValidationException;
-import javax.ws.rs.BadRequestException;
-import javax.ws.rs.NotFoundException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -53,21 +53,21 @@ public class EndpointLookupService {
         }
         LOGGER.warn("missing registration: {}", receivedRequest);
         notFoundEndpointRegistrations.getRegistrations().add(receivedRequest);
-        throw new NotFoundException("missing registration: " + receivedRequest.getUrl());
+        throw new DropUnitNotFound("missing registration: " + receivedRequest.getUrl());
     }
 
     private void checkReceivedEndpoint(ReceivedRequest receivedRequest) {
         if (receivedRequest == null) {
             LOGGER.warn("'receivedRequest' is missing!");
-            throw new BadRequestException("'receivedRequest' is missing!");
+            throw new DropUnitBadRequest("'receivedRequest' is missing!");
         }
         if (isEmpty(receivedRequest.getUrl())) {
             LOGGER.warn("'url' is missing!");
-            throw new BadRequestException("'url' is missing!");
+            throw new DropUnitBadRequest("'url' is missing!");
         }
         if (isEmpty(receivedRequest.getMethod())) {
             LOGGER.warn("'method' is missing!");
-            throw new BadRequestException("'method' is missing!");
+            throw new DropUnitBadRequest("'method' is missing!");
         }
     }
 

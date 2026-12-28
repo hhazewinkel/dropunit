@@ -7,13 +7,13 @@ import net.lisanza.dropunit.server.services.DropUnitCount;
 import net.lisanza.dropunit.server.services.DropUnitEndpoint;
 import net.lisanza.dropunit.server.services.EndpointRegistrationService;
 import net.lisanza.dropunit.server.services.data.ReceivedRequest;
+import net.lisanza.dropunit.server.services.exceptions.DropUnitNotFound;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
 import javax.ws.rs.InternalServerErrorException;
-import javax.ws.rs.NotFoundException;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
@@ -113,7 +113,7 @@ public class DropAssertionController {
         } catch (Exception e) {
             LOGGER.warn("Failure generating response getDropCount", e);
         }
-        throw new NotFoundException("could not find endpoint:" + dropId);
+        throw new DropUnitNotFound("could not find endpoint:" + dropId);
     }
 
     @DELETE
@@ -134,7 +134,7 @@ public class DropAssertionController {
             LOGGER.warn("Failure generating response getDropCount", e);
         }
         if (found) {
-            throw new NotFoundException("could not find endpoint:" + dropId);
+            throw new DropUnitNotFound("could not find endpoint:" + dropId);
         } else {
             throw new InternalServerErrorException();
         }
@@ -159,7 +159,7 @@ public class DropAssertionController {
             LOGGER.warn("Failure generating response getDropCount", e);
         }
         if (found) {
-            throw new NotFoundException("could not find endpoint:" + dropId);
+            throw new DropUnitNotFound("could not find endpoint:" + dropId);
         } else {
             throw new InternalServerErrorException();
         }

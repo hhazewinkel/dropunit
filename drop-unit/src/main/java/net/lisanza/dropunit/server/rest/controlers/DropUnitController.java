@@ -6,11 +6,11 @@ import net.lisanza.dropunit.server.services.DropUnitEndpoint;
 import net.lisanza.dropunit.server.services.EndpointLookupService;
 import net.lisanza.dropunit.server.services.EndpointRegistrationService;
 import net.lisanza.dropunit.server.services.data.ReceivedRequest;
+import net.lisanza.dropunit.server.services.exceptions.DropUnitBadRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.servlet.http.HttpServletRequest;
-import javax.ws.rs.BadRequestException;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
 import javax.ws.rs.PATCH;
@@ -95,7 +95,7 @@ public class DropUnitController {
     public Response processReceivedRequest(ReceivedRequest receivedRequest) {
         if (receivedRequest == null) {
             LOGGER.warn("'received request' is missing!");
-            throw new BadRequestException("'received request' is missing!");
+            throw new DropUnitBadRequest("'received request' is missing!");
         }
 
         DropUnitEndpoint endpoint = lookupService.lookupEndpoint(receivedRequest);

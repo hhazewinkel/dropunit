@@ -1,5 +1,7 @@
 package net.lisanza.dropunit.server.mappers;
 
+import net.lisanza.dropunit.server.services.exceptions.DropUnitBadRequest;
+import net.lisanza.dropunit.server.services.exceptions.DropUnitNotFound;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -29,7 +31,11 @@ public class ExceptionHandler implements ExceptionMapper<Exception> {
             status = Response.Status.FORBIDDEN;
         } else if (exception instanceof NotFoundException) {
             status = Response.Status.NOT_FOUND;
+        } else if (exception instanceof DropUnitNotFound) {
+            status = Response.Status.NOT_FOUND;
         } else if (exception instanceof BadRequestException) {
+            status = Response.Status.BAD_REQUEST;
+        } else if (exception instanceof DropUnitBadRequest) {
             status = Response.Status.BAD_REQUEST;
         } else if (exception instanceof ServiceUnavailableException) {
             status = Response.Status.SERVICE_UNAVAILABLE;

@@ -1,11 +1,11 @@
 package net.lisanza.dropunit.server.services.registrations;
 
 import net.lisanza.dropunit.server.services.DropUnitEndpoint;
+import net.lisanza.dropunit.server.services.exceptions.DropUnitBadRequest;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.ws.rs.BadRequestException;
 import java.util.ArrayList;
 
 public class EndpointRegistrationList extends ArrayList<DropUnitEndpoint> {
@@ -15,7 +15,7 @@ public class EndpointRegistrationList extends ArrayList<DropUnitEndpoint> {
     public DropUnitEndpoint findById(final String dropId) {
         if (StringUtils.isEmpty(dropId)) {
             LOGGER.warn("'dropId' is missing!");
-            throw new BadRequestException("'dropId' is missing!");
+            throw new DropUnitBadRequest("'dropId' is missing!");
         }
         DropUnitEndpoint endpoint = findInList(dropId);
         if (endpoint == null) {

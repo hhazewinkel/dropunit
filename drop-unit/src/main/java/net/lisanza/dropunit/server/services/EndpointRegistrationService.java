@@ -1,13 +1,13 @@
 package net.lisanza.dropunit.server.services;
 
 import net.lisanza.dropunit.server.services.data.ReceivedRequest;
+import net.lisanza.dropunit.server.services.exceptions.DropUnitBadRequest;
 import net.lisanza.dropunit.server.services.registrations.DynamicEndpointRegistrations;
 import net.lisanza.dropunit.server.services.registrations.NotFoundEndpointRegistrations;
 import net.lisanza.dropunit.server.services.registrations.StaticEndpointRegistrations;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.ws.rs.BadRequestException;
 import java.util.Collection;
 import java.util.UUID;
 
@@ -102,7 +102,7 @@ public class EndpointRegistrationService {
     public void registerNotFound(ReceivedRequest notFoundRequest) {
         if (notFoundRequest == null) {
             LOGGER.warn("'request' is missing!");
-            throw new BadRequestException("'request' is missing!");
+            throw new DropUnitBadRequest("'request' is missing!");
         }
         notFoundEndpointRegistrations.add(notFoundRequest);
     }
