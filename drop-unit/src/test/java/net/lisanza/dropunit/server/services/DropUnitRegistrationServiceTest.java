@@ -36,7 +36,7 @@ public class DropUnitRegistrationServiceTest {
         assertNotNull(dynamicRegistrations.getRegistrations());
         assertEquals(1, staticRegistrations.getRegistrations().size());
         assertEquals(0, dynamicRegistrations.getRegistrations().size());
-        assertNotNull(subject.dropAll());
+        assertNotNull(subject.dropDynamic());
         assertEquals(1, staticRegistrations.getRegistrations().size());
         assertEquals(0, dynamicRegistrations.getRegistrations().size());
     }
@@ -52,7 +52,7 @@ public class DropUnitRegistrationServiceTest {
         assertNotNull(dynamicRegistrations.getRegistrations());
         assertEquals(0, staticRegistrations.getRegistrations().size());
         assertEquals(1, dynamicRegistrations.getRegistrations().size());
-        assertNotNull(subject.dropAll());
+        assertNotNull(subject.dropDynamic());
         assertEquals(0, staticRegistrations.getRegistrations().size());
         assertEquals(0, dynamicRegistrations.getRegistrations().size());
     }

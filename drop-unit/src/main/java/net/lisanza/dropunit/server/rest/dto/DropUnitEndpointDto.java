@@ -19,13 +19,13 @@ public class DropUnitEndpointDto {
     private DropUnitParametersDto requestParameters;
 
     @JsonProperty("requestHeaders")
-    private List<DropUnitHeaderDto> requestHeaders = new ArrayList();
+    private List<DropUnitHeaderDto> requestHeaders = new ArrayList<>();
 
     @JsonProperty("responseCode")
     private int responseCode;
 
     @JsonProperty("responseHeaders")
-    private List<DropUnitHeaderDto> responseHeaders = new ArrayList();
+    private List<DropUnitHeaderDto> responseHeaders = new ArrayList<>();
 
     @JsonProperty("responseDelay")
     private int responseDelay;

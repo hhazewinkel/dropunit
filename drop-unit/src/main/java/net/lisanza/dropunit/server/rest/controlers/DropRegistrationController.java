@@ -4,7 +4,6 @@ import net.lisanza.dropunit.server.rest.constants.RequestMappings;
 import net.lisanza.dropunit.server.rest.dto.DropUnitEndpointDto;
 import net.lisanza.dropunit.server.rest.dto.DropUnitRegistrationResponseDto;
 import net.lisanza.dropunit.server.rest.dto.DropUnitRequestPatternsDto;
-import net.lisanza.dropunit.server.services.DropUnitCount;
 import net.lisanza.dropunit.server.services.DropUnitEndpoint;
 import net.lisanza.dropunit.server.services.DropUnitEndpointRequest;
 import net.lisanza.dropunit.server.services.DropUnitEndpointResponse;
@@ -34,13 +33,10 @@ public class DropRegistrationController {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DropRegistrationController.class);
 
-    private final DropUnitCount dropUnitCount;
     private final EndpointRegistrationService dropUnitService;
 
-    public DropRegistrationController(EndpointRegistrationService dropUnitService,
-                                      DropUnitCount dropUnitCount) {
+    public DropRegistrationController(EndpointRegistrationService dropUnitService) {
         this.dropUnitService = dropUnitService;
-        this.dropUnitCount = dropUnitCount;
     }
 
     @POST

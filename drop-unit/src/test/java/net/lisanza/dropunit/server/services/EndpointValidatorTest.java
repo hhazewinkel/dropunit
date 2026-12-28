@@ -5,7 +5,8 @@ import org.junit.jupiter.api.Test;
 
 import javax.ws.rs.core.MediaType;
 
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class EndpointValidatorTest {
 
@@ -18,45 +19,23 @@ public class EndpointValidatorTest {
 
     @Test
     public void shouldValidateEmpyContentType() {
-        try {
-            subject.validateRequestContentType((String)null, (String)null);
-        } catch (Exception e) {
-            fail();
-        }
-        try {
-            subject.validateRequestContentType("", null);
-        } catch (Exception e) {
-            fail();
-        }
-        try {
-            subject.validateRequestContentType(null, "");
-        } catch (Exception e) {
-            fail();
-        }
-        try {
-            subject.validateRequestContentType("", "");
-        } catch (Exception e) {
-            fail();
-        }
+        assertDoesNotThrow(() ->
+                subject.validateRequestContentType((String) null, (String) null));
+        assertDoesNotThrow(() ->
+                subject.validateRequestContentType("", null));
+        assertDoesNotThrow(() ->
+                subject.validateRequestContentType(null, ""));
+        assertDoesNotThrow(() ->
+                subject.validateRequestContentType("", ""));
     }
-
 
     @Test
     public void shouldValidateContentType() {
-        try {
-            subject.validateRequestContentType(MediaType.APPLICATION_XML, null);
-            fail();
-        } catch (Exception e) {
-        }
-        try {
-            subject.validateRequestContentType(null, MediaType.APPLICATION_XML);
-            fail();
-        } catch (Exception e) {
-        }
-        try {
-            subject.validateRequestContentType(MediaType.APPLICATION_XML, MediaType.APPLICATION_XML);
-        } catch (Exception e) {
-            fail();
-        }
+        assertThrows(Exception.class, () ->
+                subject.validateRequestContentType(MediaType.APPLICATION_XML, null));
+        assertThrows(Exception.class, () ->
+                subject.validateRequestContentType(null, MediaType.APPLICATION_XML));
+        assertDoesNotThrow(() ->
+                subject.validateRequestContentType(MediaType.APPLICATION_XML, MediaType.APPLICATION_XML));
     }
 }

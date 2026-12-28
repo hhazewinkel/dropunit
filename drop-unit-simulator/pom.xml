@@ -7,9 +7,8 @@
 		<version>3.0.1-SNAPSHOT</version>
 	</parent>
 
-	<groupId>net.lisanza.dropunit</groupId>
 	<artifactId>drop-unit-simulator</artifactId>
-	<name>DropUnit Simulator Example</name>
+	<name>DropUnit - Simulator Example</name>
 
 	<properties>
 		<maven.deploy.skip>true</maven.deploy.skip>

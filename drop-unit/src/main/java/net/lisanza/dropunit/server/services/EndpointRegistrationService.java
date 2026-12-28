@@ -41,7 +41,7 @@ public class EndpointRegistrationService {
         return notFoundEndpointRegistrations.getRegistrations();
     }
 
-    public String dropAll() {
+    public String dropDynamic() {
         StringBuilder stringBuilder = new StringBuilder();
         infoLoadedEndpoints(stringBuilder.append("endpoints: "));
         dynamicEndpointRegistrations.getRegistrations().clear();

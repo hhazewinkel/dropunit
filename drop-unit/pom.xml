@@ -7,7 +7,6 @@
 		<version>3.0.1-SNAPSHOT</version>
 	</parent>
 
-	<groupId>net.lisanza.dropunit</groupId>
 	<artifactId>drop-unit</artifactId>
 	<name>DropUnit - Core</name>
 

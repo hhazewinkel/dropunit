@@ -3,7 +3,6 @@ package net.lisanza.dropunit.server.rest.controlers;
 import net.lisanza.dropunit.server.rest.constants.RequestMappings;
 import net.lisanza.dropunit.server.rest.dto.DropUnitRegistrationResponseDto;
 import net.lisanza.dropunit.server.rest.dto.ReceivedRequestDto;
-import net.lisanza.dropunit.server.services.DropUnitCount;
 import net.lisanza.dropunit.server.services.DropUnitEndpoint;
 import net.lisanza.dropunit.server.services.EndpointRegistrationService;
 import net.lisanza.dropunit.server.services.data.ReceivedRequest;
@@ -36,20 +35,17 @@ public class DropAssertionController {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DropAssertionController.class);
 
-    private final DropUnitCount dropUnitCount;
     private final EndpointRegistrationService dropUnitService;
 
-    public DropAssertionController(EndpointRegistrationService dropUnitService,
-                                   DropUnitCount dropUnitCount) {
+    public DropAssertionController(EndpointRegistrationService dropUnitService) {
         this.dropUnitService = dropUnitService;
-        this.dropUnitCount = dropUnitCount;
     }
 
     @DELETE
     @Path(URI_CLEARALLDROPS)
     public String clearAllDrop() {
         LOGGER.debug("Called clearAllDrop");
-        return dropUnitService.dropAll();
+        return dropUnitService.dropDynamic();
     }
 
     @GET

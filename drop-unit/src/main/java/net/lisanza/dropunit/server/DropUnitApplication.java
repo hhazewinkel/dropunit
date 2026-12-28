@@ -9,7 +9,7 @@ import net.lisanza.dropunit.server.mappers.ValidationHandler;
 import net.lisanza.dropunit.server.rest.controlers.DropAssertionController;
 import net.lisanza.dropunit.server.rest.controlers.DropRegistrationController;
 import net.lisanza.dropunit.server.rest.controlers.DropUnitController;
-import net.lisanza.dropunit.server.services.DropUnitCount;
+import net.lisanza.dropunit.server.services.DropUnitCounters;
 import net.lisanza.dropunit.server.services.EndpointLookupService;
 import net.lisanza.dropunit.server.services.EndpointRegistrationService;
 import net.lisanza.dropunit.server.services.registrations.DynamicEndpointRegistrations;
@@ -26,7 +26,7 @@ public class DropUnitApplication<TypeOfConfiguration extends DropUnitConfigurati
     @Override
     public void run(TypeOfConfiguration configuration, Environment environment) {
         // Setup dropunit service
-        DropUnitCount dropUnitCount = new DropUnitCount();
+        DropUnitCounters dropUnitCounters = new DropUnitCounters();
         StaticEndpointRegistrations staticRegistrations = new StaticEndpointRegistrations();
         DynamicEndpointRegistrations dynamicRegistrations = new DynamicEndpointRegistrations();
         NotFoundEndpointRegistrations notFoundRegistrations = new NotFoundEndpointRegistrations();
@@ -47,9 +47,9 @@ public class DropUnitApplication<TypeOfConfiguration extends DropUnitConfigurati
                 LoggingFeature.Verbosity.PAYLOAD_ANY));
 
         // Registration of the REST controllers
-        environment.jersey().register(new DropUnitController(registrationService, lookupService, dropUnitCount));
-        environment.jersey().register(new DropRegistrationController(registrationService, dropUnitCount));
-        environment.jersey().register(new DropAssertionController(registrationService, dropUnitCount));
+        environment.jersey().register(new DropUnitController(registrationService, lookupService, dropUnitCounters));
+        environment.jersey().register(new DropRegistrationController(registrationService));
+        environment.jersey().register(new DropAssertionController(registrationService));
 
         // Registration of the required Dropwizard health checks
         environment.healthChecks().register("HEALTH", new HealthCheckService());

@@ -7,9 +7,8 @@
         <version>3.0.1-SNAPSHOT</version>
     </parent>
 
-    <groupId>net.lisanza.dropunit</groupId>
     <artifactId>integration-test</artifactId>
-    <name>DropUnit Integration Test</name>
+    <name>DropUnit - Integration Test</name>
 
     <properties>
         <maven.deploy.skip>true</maven.deploy.skip>

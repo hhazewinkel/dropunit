@@ -1,7 +1,7 @@
 package net.lisanza.dropunit.server.rest.controlers;
 
 import net.lisanza.dropunit.server.rest.constants.RequestMappings;
-import net.lisanza.dropunit.server.services.DropUnitCount;
+import net.lisanza.dropunit.server.services.DropUnitCounters;
 import net.lisanza.dropunit.server.services.DropUnitEndpoint;
 import net.lisanza.dropunit.server.services.EndpointLookupService;
 import net.lisanza.dropunit.server.services.EndpointRegistrationService;
@@ -25,22 +25,22 @@ import java.util.Enumeration;
 public class DropUnitController {
     private static final Logger LOGGER = LoggerFactory.getLogger(DropUnitController.class);
 
-    private final DropUnitCount dropUnitCount;
+    private final DropUnitCounters dropUnitCounters;
     private final EndpointRegistrationService registrationService;
     private final EndpointLookupService lookupService;
 
     public DropUnitController(EndpointRegistrationService registrationService,
                               EndpointLookupService lookupService,
-                              DropUnitCount dropUnitCount) {
+                              DropUnitCounters dropUnitCounters) {
         this.registrationService = registrationService;
         this.lookupService = lookupService;
-        this.dropUnitCount = dropUnitCount;
+        this.dropUnitCounters = dropUnitCounters;
     }
 
     @GET
     @Path("{any: .*}")
     public Response dropUnitGet(@Context HttpServletRequest request) {
-        dropUnitCount.incrHttpGet();
+        dropUnitCounters.incrementGet();
         return executeDropUnit(request, "GET", "");
     }
 
@@ -48,7 +48,7 @@ public class DropUnitController {
     @Path("{any: .*}")
     public Response dropUnitPost(@Context HttpServletRequest request,
                                  String content) {
-        dropUnitCount.incrHttpPost();
+        dropUnitCounters.incrementPost();
         return executeDropUnit(request, "POST", content);
     }
 
@@ -56,7 +56,7 @@ public class DropUnitController {
     @Path("{any: .*}")
     public Response dropUnitPut(@Context HttpServletRequest request,
                                 String content) {
-        dropUnitCount.incrHttpPut();
+        dropUnitCounters.incrementPut();
         return executeDropUnit(request, "PUT", content);
     }
 
@@ -64,7 +64,7 @@ public class DropUnitController {
     @Path("{any: .*}")
     public Response dropUnitDelete(@Context HttpServletRequest request,
                                    String content) {
-        dropUnitCount.incrHttpDelete();
+        dropUnitCounters.incrementDelete();
         return executeDropUnit(request, "DELETE", content);
     }
 
@@ -72,7 +72,7 @@ public class DropUnitController {
     @Path("{any: .*}")
     public Response dropUnitPatch(@Context HttpServletRequest request,
                                   String content) {
-        dropUnitCount.incrHttpPut();
+        dropUnitCounters.incrementPatch();
         return executeDropUnit(request, "PATCH", content);
     }
 
