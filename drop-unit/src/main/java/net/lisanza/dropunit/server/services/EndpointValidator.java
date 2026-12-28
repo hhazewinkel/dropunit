@@ -34,12 +34,22 @@ public class EndpointValidator {
                 && isEmpty(requestValue)) {
             return;
         }
-        if (!isEmpty(endpointValue)
-                && !isEmpty(requestValue)
-                && (endpointValue.equals(requestValue))) {
+        if (compareHeaderValues(name, endpointValue, requestValue)) {
             return;
         }
         throw new ValidationException("header: '" + name + "' : '" + endpointValue + "' != request '" + requestValue + "'");
+    }
+
+    private boolean compareHeaderValues(String name, String endpointValue, String requestValue) {
+        if ("Connection".equals(name)) {
+            return !isEmpty(endpointValue)
+                    && !isEmpty(requestValue)
+                    && (endpointValue.equalsIgnoreCase(requestValue));
+        } else {
+            return !isEmpty(endpointValue)
+                    && !isEmpty(requestValue)
+                    && (endpointValue.equals(requestValue));
+        }
     }
 
     protected void validateRequestParameters(EndPointParameters parameters, String requestQueryString) {
@@ -47,7 +57,7 @@ public class EndpointValidator {
         if (parameters == null) {
             return;
         }
-        EndPointParameters.EndPointParameterComparison result  = parameters.doesMatch(requestQueryString);
+        EndPointParameters.EndPointParameterComparison result = parameters.doesMatch(requestQueryString);
         if (result.equals(EndPointParameters.EndPointParameterComparison.MATCH_OK)) {
             return;
         }

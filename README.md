@@ -145,7 +145,7 @@ invesitgate also the unit/integration tests in the _integration-test module.
     
     // Define headers that must be matched in order to determine the correct
     // dropunit endpoint.
-    .withHeader("Connection", "keep-alive")
+    .withHeader("Connection", "Keep-Alive")
     
     // respond with a define delay
     // This can be used to define a server-side timeout on the simulator.
