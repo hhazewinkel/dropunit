@@ -27,10 +27,6 @@ public class EndpointRegistrationService {
 
     // getAll
 
-    public Collection<DropUnitEndpoint> getDynamicEndpointRegistrations() {
-        return dynamicEndpointRegistrations.getRegistrations();
-    }
-
     public Collection<DropUnitEndpoint> getStaticEndpointRegistrations() {
         return staticEndpointRegistrations.getRegistrations();
     }
@@ -42,32 +38,32 @@ public class EndpointRegistrationService {
     public String dropDynamic() {
         StringBuilder stringBuilder = new StringBuilder();
         infoLoadedEndpoints(stringBuilder.append("endpoints: "));
-        dynamicEndpointRegistrations.getRegistrations().clear();
+        dynamicEndpointRegistrations.clear();
         notFoundEndpointRegistrations.getRegistrations().clear();
         infoLoadedEndpoints(stringBuilder.append(" -> after: "));
         return stringBuilder.toString();
     }
 
     public String registerDynamic(DropUnitEndpoint endpoint) {
-        log.debug("registrations before {}", dynamicEndpointRegistrations.getRegistrations().size());
+        log.debug("registrations before {}", dynamicEndpointRegistrations.size());
         String dropId = UUID.randomUUID().toString();
         endpoint.setId(dropId);
         log.debug("register {} - {}", dropId, endpoint);
-        dynamicEndpointRegistrations.getRegistrations().add(endpoint);
-        log.debug("registrations after {}", dynamicEndpointRegistrations.getRegistrations().size());
+        dynamicEndpointRegistrations.add(endpoint);
+        log.debug("registrations after {}", dynamicEndpointRegistrations.size());
         return dropId;
     }
 
     public DropUnitEndpoint deregister(String dropId) {
-        log.debug("registrations before {}", dynamicEndpointRegistrations.getRegistrations().size());
+        log.debug("registrations before {}", dynamicEndpointRegistrations.size());
         for (DropUnitEndpoint registration: dynamicEndpointRegistrations.getRegistrations()) {
             if ((registration.getId() != null) && (registration.getId().equals(dropId))) {
-                dynamicEndpointRegistrations.getRegistrations().remove(registration);
-                log.debug("registrations after {}", dynamicEndpointRegistrations.getRegistrations().size());
+                dynamicEndpointRegistrations.remove(registration);
+                log.debug("registrations after {}", dynamicEndpointRegistrations.size());
                 return registration;
             }
         }
-        log.debug("registrations after {}", dynamicEndpointRegistrations.getRegistrations().size());
+        log.debug("registrations after {}", dynamicEndpointRegistrations.size());
         return null;
     }
 
@@ -94,7 +90,7 @@ public class EndpointRegistrationService {
     }
 
     public DropUnitEndpoint lookupEndpoint(String dropId) {
-        return dynamicEndpointRegistrations.getRegistrations().findById(dropId);
+        return dynamicEndpointRegistrations.findById(dropId);
     }
 
     public void registerNotFound(ReceivedRequest notFoundRequest) {
@@ -108,7 +104,7 @@ public class EndpointRegistrationService {
     // Utils
 
     public StringBuilder infoLoadedEndpoints(StringBuilder stringBuilder) {
-        stringBuilder.append("staticRegistrations ").append(dynamicEndpointRegistrations.getRegistrations().size())
+        stringBuilder.append("staticRegistrations ").append(dynamicEndpointRegistrations.size())
                 .append(" dynamicRegistrations ").append(staticEndpointRegistrations.getRegistrations().size())
                 .append(" not found ").append(notFoundEndpointRegistrations.getRegistrations().size());
         return stringBuilder;

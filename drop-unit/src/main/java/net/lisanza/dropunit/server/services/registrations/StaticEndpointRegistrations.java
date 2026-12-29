@@ -17,18 +17,11 @@ import java.util.UUID;
 
 import static org.apache.commons.lang3.StringUtils.isNotEmpty;
 
+/**
+ * all dynamic registered endpoint registrations
+ */
 @Slf4j
-public class StaticEndpointRegistrations {
-
-    private final EndpointRegistrationList registrations =
-            new EndpointRegistrationList();
-
-    public StaticEndpointRegistrations() {
-    }
-
-    public EndpointRegistrationList getRegistrations() {
-        return registrations;
-    }
+public class StaticEndpointRegistrations extends AbstractEndpointRegistrations<DropUnitEndpoint> {
 
     public void readConfiguration(List<EndpointDocument> endpoints) {
         log.info("Initializing static endpoints");
@@ -77,14 +70,13 @@ public class StaticEndpointRegistrations {
         log.info("endpoints loaded: {}", endpointDocument);
     }
 
-
     public String registerStatic(DropUnitEndpoint endpoint) {
-        log.debug("default before {}", registrations.size());
+        log.debug("default before {}", size());
         String dropId = UUID.randomUUID().toString();
         endpoint.setId(dropId);
         log.debug("register default {} - {}", dropId, endpoint);
-        registrations.add(endpoint);
-        log.debug("defaults after {}", registrations.size());
+        add(endpoint);
+        log.debug("defaults after {}", size());
         return dropId;
     }
 
