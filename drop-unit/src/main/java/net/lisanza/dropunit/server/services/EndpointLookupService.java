@@ -8,7 +8,6 @@ import net.lisanza.dropunit.server.services.data.ReceivedRequest;
 import net.lisanza.dropunit.server.services.exceptions.DropUnitBadRequest;
 import net.lisanza.dropunit.server.services.exceptions.DropUnitNotFound;
 import net.lisanza.dropunit.server.services.registrations.DynamicEndpointRegistrations;
-import net.lisanza.dropunit.server.services.registrations.EndpointRegistrationList;
 import net.lisanza.dropunit.server.services.registrations.NotFoundEndpointRegistrations;
 import net.lisanza.dropunit.server.services.registrations.StaticEndpointRegistrations;
 import org.springframework.stereotype.Service;
@@ -89,7 +88,7 @@ public class EndpointLookupService {
         return staticRegistrations;
     }
 
-    public List<DropUnitEndpoint> findByUrlAndMethod(String url, String method, EndpointRegistrationList endpoints) {
+    public List<DropUnitEndpoint> findByUrlAndMethod(String url, String method, List<DropUnitEndpoint> endpoints) {
         List<DropUnitEndpoint> subListByMethod = findByMethod(method, endpoints);
         log.info("findByUrlAndMethod (by method): {}", subListByMethod.size());
         List<DropUnitEndpoint> subList = findByUrl(url, subListByMethod);
