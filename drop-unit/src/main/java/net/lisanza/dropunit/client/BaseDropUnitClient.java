@@ -69,7 +69,7 @@ class BaseDropUnitClient extends BaseHttpClient {
                 assertResult(REQUEST_DELIVERY, obj);
                 EntityUtils.consume(entity);
             }
-        }, "Failed to process response delivery for dropId: " + id);
+        }, "Failed to process request delivery for dropId: " + id);
     }
 
     public void executeRequestDelivery(String id, DropUnitRequestPatternsDto requestDto) {
@@ -107,7 +107,7 @@ class BaseDropUnitClient extends BaseHttpClient {
         return assertDoesNotThrow(() -> {
             HttpResponse response = invokeHttpGet(URI_COUNT_DROPID
                     .replace("{dropId}", dropId));
-            assertEquals(200, response.getStatusLine().getStatusCode());
+            assertEquals(200, response.getStatusLine().getStatusCode(), "incorrect response code");
             HttpEntity entity = response.getEntity();
             JsonNode obj = OBJECT_MAPPER.readTree(entity.getContent());
             assertNotNull(obj, "no response-body for drop-delivery");
@@ -173,14 +173,14 @@ class BaseDropUnitClient extends BaseHttpClient {
     // asserts
 
     private void assertResult(String message, JsonNode obj) {
-        assertNotNull(obj);
+        assertNotNull(obj, "no response-body for " + message);
         JsonNode resultValue = obj.get("result");
-        assertNotNull(resultValue);
-        assertTrue("OK".equals(resultValue.stringValue())
-                        || "deleted".equals(resultValue.stringValue()));
+        assertNotNull(resultValue, "no result in response-body for " + message);
+        assertTrue(("OK".equals(resultValue.stringValue()) || "deleted".equals(resultValue.stringValue())),
+                "failure for " + message);
     }
 
     private void assertOkStatus(String message, StatusLine status) {
-        assertEquals(200, status.getStatusCode());
+        assertEquals(200, status.getStatusCode(), "incorrect response code in " + message);
     }
 }
