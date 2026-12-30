@@ -49,6 +49,9 @@ case $1 in
 skip-test)
     mvn -Dmaven.test.skip=true clean package
     ;;
+install)
+    mvn -Dmaven.test.skip=true clean install
+    ;;
 it)
     ( mvn test -Dtest=*TestIT -Dsurefire.failIfNoSpecifiedTests=false && \
             mvn test -Dtest=*TestITslow -Dsurefire.failIfNoSpecifiedTests=false ) || exit 1

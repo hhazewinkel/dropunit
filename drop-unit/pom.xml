@@ -7,8 +7,8 @@
 		<version>3.0.1-SNAPSHOT</version>
 	</parent>
 
-	<artifactId>drop-unit</artifactId>
-	<name>DropUnit - Core</name>
+	<artifactId>dropunit-dropwizard</artifactId>
+	<name>DropUnit - Dropwizard</name>
 
 	<dependencies>
 		<dependency>
@@ -42,4 +42,20 @@
         </dependency>
 	</dependencies>
 
+	<build>
+		<finalName>${project.artifactId}</finalName>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-deploy-plugin</artifactId>
+				<configuration>
+					<skip>false</skip>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>io.github.git-commit-id</groupId>
+				<artifactId>git-commit-id-maven-plugin</artifactId>
+			</plugin>
+		</plugins>
+	</build>
 </project>

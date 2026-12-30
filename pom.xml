@@ -56,12 +56,7 @@
         <dependencies>
             <dependency>
                 <groupId>net.lisanza.dropunit</groupId>
-                <artifactId>drop-unit</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>net.lisanza.dropunit</groupId>
-                <artifactId>drop-unit-client</artifactId>
+                <artifactId>dropunit-dropwizard</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
@@ -71,7 +66,7 @@
             </dependency>
             <dependency>
                 <groupId>net.lisanza.dropunit</groupId>
-                <artifactId>engine-under-testn</artifactId>
+                <artifactId>engine-under-test</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
