@@ -46,6 +46,9 @@ case $1 in
       -DreleaseVersion=$2 -DdevelopmentVersion=$3-SNAPSHOT -Dtag=vdosis-sync-$2
     rm -f pom.xml.releaseBackup */pom.xml.releaseBackup release.properties
     ;;
+install)
+    mvn -Dmaven.test.skip=true clean install
+    ;;
 skip-test)
     mvn -Dmaven.test.skip=true clean package
     ;;

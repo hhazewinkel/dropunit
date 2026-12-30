@@ -58,17 +58,12 @@
         <dependencies>
             <dependency>
                 <groupId>net.lisanza.dropunit</groupId>
-                <artifactId>drop-unit</artifactId>
+                <artifactId>dropunit-springboot</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>net.lisanza.dropunit</groupId>
-                <artifactId>drop-unit-client</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>net.lisanza.dropunit</groupId>
-                <artifactId>drop-unit-simulator</artifactId>
+                <artifactId>dropunit-simulator</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

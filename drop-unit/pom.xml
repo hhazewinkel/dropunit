@@ -9,8 +9,8 @@
     </parent>
 
     <groupId>net.lisanza.dropunit</groupId>
-    <artifactId>drop-unit</artifactId>
-    <name>DropUnit - Core</name>
+    <artifactId>dropunit-springboot</artifactId>
+    <name>DropUnit - Springboot</name>
 
     <dependencies>
         <!-- SPRINGBOOT DEPENDENCIES -->
